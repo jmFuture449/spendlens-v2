@@ -5,10 +5,8 @@ Phase checkboxes and the time log stay in `PLAN.md`; this file holds what the pl
 Every entry says where it comes from: a file, a test, or "Jacqueline decided".
 
 ## Where we are
-- **Current phase:** phase 2 (DB schema + expense CRUD) done (Jacqueline's OK on 2026-12-09) and merged into `main`. Next up is phase 3 (CSV import) on branch `phase-3-csv-import`: write the edge-case test CSVs before the importer.
-- **Open questions:**
-  - Negative amounts (e.g. `-45.00` refunds in bank CSVs) are rejected for now. Decide in phase 3 whether the importer skips them or stores them. (Source: `backend/app/models.py`, `PLAN.md` edge-case list)
-  - Several edge cases are marked **decide** in `backend/tests/fixtures/README.md` (German date/amount formats, missing header, unknown category, duplicates). Agree on the expected result before writing the tests. (Source: `backend/tests/fixtures/README.md`)
+- **Current phase:** phase 2 (DB schema + expense CRUD) done (Jacqueline's OK on 2026-12-09) and merged into `main`. Phase 3 (CSV import) in progress on branch `phase-3-csv-import`: test CSVs and all expected results are done; next step is writing the importer tests, then the importer.
+- **Open questions:** none right now.
 
 ## Decisions
 _Choices made along the way, and why. Newest at the bottom._
@@ -34,6 +32,16 @@ _Choices made along the way, and why. Newest at the bottom._
 | 2026-12-09 | PDF statement import added to `PLAN.md` as an "idea for later", outside the 24 h scope | Jacqueline's bank only gives PDFs, but PDF parsing is too big for the buffer and needs a new library | Jacqueline decided, `PLAN.md` |
 | 2026-12-09 | CSV format is final: `date,amount,description,category` (columns found by name, category optional) | Jacqueline's bank only offers PDFs, so we define our own simple format | Jacqueline decided, `backend/tests/fixtures/README.md` |
 | 2026-12-09 | The importer accepts German amounts (`12,50`, `1.234,56`) as well as `12.50` | Jacqueline lives in Germany | Jacqueline decided |
+| 2026-12-09 | Unclear US dates like `11/03/2026` are rejected with a clear error | Guessing wrong would silently put the expense in the wrong month | Jacqueline decided, `backend/tests/fixtures/README.md` |
+| 2026-12-09 | Dates without a leading zero (`2026-11-3`, `3.11.2026`) are accepted and stored as `YYYY-MM-DD` | Meaning is clear; Excel sometimes drops the zero | Jacqueline decided, `backend/tests/fixtures/README.md` |
+| 2026-12-09 | Negative amounts are rejected; the PDF→CSV conversion turns bank minus amounts into positive expenses and leaves out plus amounts (income) | SpendLens only tracks expenses; rejecting is a visible safety net if a bank-style file is imported by mistake | Jacqueline decided, `backend/tests/fixtures/README.md` |
+| 2026-12-09 | `€` and `EUR` in amounts are removed and accepted; other currencies (`$12`) are rejected | SpendLens only works in euros | Jacqueline decided, `backend/tests/fixtures/README.md` |
+| 2026-12-09 | Unclear amounts like `3.999` (dot + exactly 3 digits, no comma) are rejected | Could mean 3.999 € or 3,999 € (German thousands dot) | Jacqueline decided, `backend/tests/fixtures/README.md` |
+| 2026-12-09 | The separator (`,` or `;`) is detected automatically from the header line | German Excel saves CSVs with `;` | Jacqueline decided, `backend/tests/fixtures/README.md` |
+| 2026-12-09 | A file without a header line is rejected with one file-level error | Columns are found by name; guessing the order could shift data silently | Jacqueline decided, `backend/tests/fixtures/README.md` |
+| 2026-12-09 | Rows with more values than header columns are rejected (too few were already an error) | Usually an unquoted comma, e.g. `12,50`, which would shift the data silently | Jacqueline decided, `backend/tests/fixtures/README.md` |
+| 2026-12-09 | Categories match case-insensitively and ignoring spaces; unknown categories are rejected with the list of allowed names; empty category stays allowed | Same rule as the manual API; empty rows can later be filled by the AI stretch goal | Jacqueline decided, `backend/tests/fixtures/README.md` |
+| 2026-12-09 | Rows matching an expense that existed before the import (same date, amount, description) are skipped and reported in `errors`; repeats inside one file are imported | Protects against importing the same statement twice without losing real repeat purchases; keeps the `{imported, errors[]}` API from `PLAN.md` | Jacqueline decided, `backend/tests/fixtures/README.md` |
 
 ## Gotchas
 _Things that went wrong once and shouldn't again._
@@ -54,3 +62,4 @@ _One line per session: what got done._
 | 2026-12-09 | Phase 2: SQLite schema, starter categories, expense CRUD + `GET /categories`, 29 pytest tests passing |
 | 2026-12-09 | Phase 3 prep: 20 made-up test CSVs in `backend/tests/fixtures/` (3 monthly statements + edge cases incl. BOM and Windows-1252 files) with a README of expected results |
 | 2026-12-09 | Looked at one transaction from Jacqueline's bank PDF (screenshot); converted it to a CSV outside the project; added PDF import to `PLAN.md` as an idea for later |
+| 2026-12-09 | Went through all 10 open importer edge cases with Jacqueline; added test rows for the new rules; conversion rule added to the PDF idea in `PLAN.md` |

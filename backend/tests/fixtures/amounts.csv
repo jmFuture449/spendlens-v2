@@ -8,3 +8,6 @@ date,amount,description,category
 2026-11-03,0.00,Zero amount,Other
 2026-11-03,7,Whole number,Other
 2026-11-03,3.999,Three decimals,Other
+2026-11-03,12 €,Euro sign after,Other
+2026-11-03,"12,00 EUR",EUR text,Other
+2026-11-03,$12,Dollar sign,Other
