@@ -15,14 +15,14 @@ Backend (first time only: create the venv and install libraries):
 - `python -m venv backend\.venv`
 - `backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt`
 
-Start the backend (http://localhost:8001, test page at http://localhost:8001/docs):
-- `backend\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --app-dir backend --port 8001`
+Frontend (first time only): `npm install --prefix frontend`
 
-Frontend (first time only: `npm install --prefix frontend`); start it at http://localhost:5173:
-- `npm run dev --prefix frontend`
+Daily use: short scripts from the root `package.json` (each app in its own terminal):
+- `npm run backend` → http://localhost:8001, test page at http://localhost:8001/docs
+- `npm run frontend` → http://localhost:5173
+- `npm test` → backend tests (pytest)
 
-Tests:
-- `backend\.venv\Scripts\python.exe -m pytest backend`
+The full commands behind these live in the root `package.json` "scripts" section.
 
 ## Rules for the code
 - Money is stored as integer cents, never floats.

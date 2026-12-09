@@ -1,0 +1,10 @@
+{
+  "name": "spendlens",
+  "private": true,
+  "description": "Short commands for running SpendLens. Use: npm run backend | npm run frontend | npm test",
+  "scripts": {
+    "backend": "backend\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --reload --app-dir backend --port 8001",
+    "frontend": "npm run dev --prefix frontend",
+    "test": "backend\\.venv\\Scripts\\python.exe -m pytest backend"
+  }
+}

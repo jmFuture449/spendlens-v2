@@ -27,6 +27,7 @@ _Choices made along the way, and why. Newest at the bottom._
 | 2026-12-09 | Starter categories created automatically: Groceries, Rent, Transport, Eating out, Leisure, Health, Other | API needs categories; a "create category" feature is outside `PLAN.md` | Jacqueline decided, `backend/app/db.py` |
 | 2026-12-09 | Expense rules: `amount_cents` must be a whole number > 0 (no floats, no strings); date strictly `YYYY-MM-DD` and a real calendar day; description trimmed and non-empty; unknown category → 400 | Matches the money/date rules in `CLAUDE.md`; bad input never reaches the DB | `backend/app/models.py`, `backend/tests/test_expenses.py` |
 | 2026-12-09 | Each request opens its own DB connection; tests use a temporary DB file per test | Simple and keeps tests away from real data | `backend/app/main.py`, `backend/tests/conftest.py` |
+| 2026-12-09 | Short npm scripts in a root `package.json`: `npm run backend`, `npm run frontend`, `npm test`; no single "start both" command for now (would need an extra library) | Long commands were hard to remember | Jacqueline decided, `package.json` |
 
 ## Gotchas
 _Things that went wrong once and shouldn't again._
