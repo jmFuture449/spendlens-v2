@@ -5,7 +5,7 @@ Phase checkboxes and the time log stay in `PLAN.md`; this file holds what the pl
 Every entry says where it comes from: a file, a test, or "Jacqueline decided".
 
 ## Where we are
-- **Current phase:** phase 2 (DB schema + expense CRUD) done (Jacqueline's OK on 2026-12-09) and merged into `main`. Phase 3 (CSV import) on branch `phase-3-csv-import`: importer and `POST /import` written, all 94 tests pass; waiting for Jacqueline's OK to mark phase 3 done.
+- **Current phase:** phase 3 (CSV import) done (Jacqueline's OK on 2026-12-09, 2 h). Next: merge `phase-3-csv-import` into `main`, then phase 4 (monthly summary + budgets + alerts) on a new branch `phase-4-summary-budgets`.
 - **Open questions:** none right now.
 
 ## Decisions
@@ -70,3 +70,4 @@ _One line per session: what got done._
 | 2026-12-09 | Went through all 10 open importer edge cases with Jacqueline; added test rows for the new rules; conversion rule added to the PDF idea in `PLAN.md` |
 | 2026-12-09 | Wrote the importer tests before the importer: unit tests for dates, amounts and parsing + API tests for every fixture file and duplicate handling; all new tests fail as expected, the 29 old ones pass |
 | 2026-12-09 | Phase 3: added `python-multipart`, wrote `importer.py`, `db.expense_exists` and `POST /import`; 94 tests pass; checked the file button in `/docs` (no upload, real DB) |
+| 2026-12-09 | Jacqueline tested the importer in `/docs` and gave her OK; phase 3 marked done in `PLAN.md` (2 h) |
