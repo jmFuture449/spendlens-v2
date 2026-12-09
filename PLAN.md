@@ -23,6 +23,9 @@ Expense and budget management app for the AI Engineering training final project.
 ### Out of scope
 Login / user accounts, CLI, router library, charts, UI component library, Docker, deployment, n8n workflow.
 
+### Ideas for later (not part of the 24 h)
+- **PDF statement import:** upload a bank statement PDF, turn its transaction table into rows, then hand them to the existing CSV importer logic. Needs a PDF library (e.g. `pdfplumber`); every bank's layout differs, so it's too big for the buffer. Things seen in Jacqueline's bank PDF: two dates per row (booking + value date), expenses as negative amounts with a decimal comma (`-13,05`), descriptions spread over several lines with card numbers and reference numbers.
+
 ---
 
 ## Tech stack

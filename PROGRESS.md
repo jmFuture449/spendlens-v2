@@ -8,6 +8,7 @@ Every entry says where it comes from: a file, a test, or "Jacqueline decided".
 - **Current phase:** phase 2 (DB schema + expense CRUD) done (Jacqueline's OK on 2026-12-09) and merged into `main`. Next up is phase 3 (CSV import) on branch `phase-3-csv-import`: write the edge-case test CSVs before the importer.
 - **Open questions:**
   - Negative amounts (e.g. `-45.00` refunds in bank CSVs) are rejected for now. Decide in phase 3 whether the importer skips them or stores them. (Source: `backend/app/models.py`, `PLAN.md` edge-case list)
+  - Several edge cases are marked **decide** in `backend/tests/fixtures/README.md` (German date/amount formats, missing header, unknown category, duplicates). Agree on the expected result before writing the tests. (Source: `backend/tests/fixtures/README.md`)
 
 ## Decisions
 _Choices made along the way, and why. Newest at the bottom._
@@ -28,11 +29,18 @@ _Choices made along the way, and why. Newest at the bottom._
 | 2026-12-09 | Expense rules: `amount_cents` must be a whole number > 0 (no floats, no strings); date strictly `YYYY-MM-DD` and a real calendar day; description trimmed and non-empty; unknown category → 400 | Matches the money/date rules in `CLAUDE.md`; bad input never reaches the DB | `backend/app/models.py`, `backend/tests/test_expenses.py` |
 | 2026-12-09 | Each request opens its own DB connection; tests use a temporary DB file per test | Simple and keeps tests away from real data | `backend/app/main.py`, `backend/tests/conftest.py` |
 | 2026-12-09 | Short npm scripts in a root `package.json`: `npm run backend`, `npm run frontend`, `npm test`; no single "start both" command for now (would need an extra library) | Long commands were hard to remember | Jacqueline decided, `package.json` |
+| 2026-12-09 | The CSV importer accepts German dates (`dd.mm.yyyy`) as well as ISO dates | Jacqueline lives in Germany; German bank exports use this format | Jacqueline decided |
+| 2026-12-09 | Test CSVs in `backend/tests/fixtures/` are excluded from git line-ending conversion (`-text` in `.gitattributes`) | Tests need the exact bytes (CRLF, BOM, Windows-1252) | Jacqueline decided, `.gitattributes` |
+| 2026-12-09 | PDF statement import added to `PLAN.md` as an "idea for later", outside the 24 h scope | Jacqueline's bank only gives PDFs, but PDF parsing is too big for the buffer and needs a new library | Jacqueline decided, `PLAN.md` |
+| 2026-12-09 | CSV format is final: `date,amount,description,category` (columns found by name, category optional) | Jacqueline's bank only offers PDFs, so we define our own simple format | Jacqueline decided, `backend/tests/fixtures/README.md` |
+| 2026-12-09 | The importer accepts German amounts (`12,50`, `1.234,56`) as well as `12.50` | Jacqueline lives in Germany | Jacqueline decided |
 
 ## Gotchas
 _Things that went wrong once and shouldn't again._
 
 - Port 8000 is taken by Windows (process "System") on this machine: use 8001 for the backend. If the port ever changes, update `API_URL` in `frontend/src/App.tsx`, the commands in `CLAUDE.md` and `.claude/launch.json` too. (Source: port check in phase 1)
+
+- Real bank data never goes in the project: a converted statement of Jacqueline's lives in her Downloads folder, outside the project. (Source: `CLAUDE.md` project notes rules)
 
 ## Session log
 _One line per session: what got done._
@@ -44,3 +52,5 @@ _One line per session: what got done._
 | 2026-12-09 | First push to GitHub (branch renamed `master` → `main`); added `/git-helper` skill |
 | 2026-12-09 | Phase 1: FastAPI backend with `GET /hello` + CORS, Vite React frontend shows the message; checked in browser incl. error when backend is down |
 | 2026-12-09 | Phase 2: SQLite schema, starter categories, expense CRUD + `GET /categories`, 29 pytest tests passing |
+| 2026-12-09 | Phase 3 prep: 20 made-up test CSVs in `backend/tests/fixtures/` (3 monthly statements + edge cases incl. BOM and Windows-1252 files) with a README of expected results |
+| 2026-12-09 | Looked at one transaction from Jacqueline's bank PDF (screenshot); converted it to a CSV outside the project; added PDF import to `PLAN.md` as an idea for later |
