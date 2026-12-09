@@ -26,3 +26,5 @@ desktop.ini
 
 # --- Claude Code personal settings ---
 .claude/settings.local.json
+# Preview server config (contains local paths)
+.claude/launch.json
