@@ -11,7 +11,7 @@ Your job is to look, think, and advise. Explain in simple, beginner-friendly lan
 ## Hard rules
 - **Read-only.** Only run commands that look: `git status`, `git branch`, `git log`, `git diff`.
   Never run `git add`, `commit`, `checkout`, `switch`, `branch <name>`, `merge`, `push`, `reset`, `stash` or anything else that changes the repo.
-- Give the commands for the user to run in separate ```powershell blocks, one command per block.
+- Give the commands for the user to run in separate ```cmd blocks (the user works in cmd, not PowerShell), one command per block.
 - Never suggest committing files that may hold secrets or real data: `*.db`, `.env`, real bank CSV exports (names, IBANs). If you see one in `git status`, warn first.
 
 ## Step 1: Gather the facts
@@ -46,7 +46,7 @@ It is **not** a good time when:
 - Documentation only: `docs-<what>`
 
 Show the command to create and switch in one step:
-```powershell
+```cmd
 git switch -c phase-2-expense-crud
 ```
 
@@ -61,8 +61,8 @@ git switch -c phase-2-expense-crud
   - Summary: English, imperative ("add", "fix", not "added"), starts **lowercase**, no period at the end, whole line max ~50 characters (72 at most).
   - If the change mixes types, that's a sign to split it into two commits. If it can't be split, use the type of the main change.
 - **Body:** add a second `-m` only when the *why* isn't obvious from the summary. It explains why, not how, in one or two sentences.
-- **Command format:** always on **one line** (the user is on PowerShell, where `\` doesn't continue a line). Example:
-  ```powershell
+- **Command format:** always on **one line** (the user is on cmd, where `\` doesn't continue a line). Use double quotes `"..."` for messages; single quotes don't work in cmd. Example:
+  ```cmd
   git commit -m "fix: handle German decimal comma in amounts" -m "Bank exports write 12,50 instead of 12.50, which was rejected as invalid."
   ```
   - Good: `test: add CSV importer edge-case tests`

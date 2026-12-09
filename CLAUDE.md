@@ -9,7 +9,7 @@ Current status, decisions and gotchas: see `PROGRESS.md`. Read it at the start o
 - Frontend: React + TypeScript (Vite), plain CSS — in `frontend/`
 
 ## Commands
-All commands are for PowerShell, run from the project folder. The backend runs on port **8001** (Windows uses 8000 on this machine).
+I use **cmd** (Command Prompt), not PowerShell. Give every command so it works in cmd, in ```cmd code blocks, run from the project folder. No PowerShell-only commands (`Copy-Item`, `Move-Item`, `Get-ChildItem`, `$env:...`); use the cmd versions (`copy`, `move /Y`, `dir`, `set`). git, npm and `backend\.venv\Scripts\python.exe` commands work the same in both. The backend runs on port **8001** (Windows uses 8000 on this machine).
 
 Backend (first time only: create the venv and install libraries):
 - `python -m venv backend\.venv`
