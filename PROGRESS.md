@@ -5,7 +5,7 @@ Phase checkboxes and the time log stay in `PLAN.md`; this file holds what the pl
 Every entry says where it comes from: a file, a test, or "Jacqueline decided".
 
 ## Where we are
-- **Current phase:** phase 2 (DB schema + expense CRUD) built on branch `phase-2-expense-crud`: 29 tests pass, add/edit/delete checked against the running API. Waiting for Jacqueline's OK. Next up is phase 3 (CSV import).
+- **Current phase:** phase 2 (DB schema + expense CRUD) done (Jacqueline's OK on 2026-12-09) and merged into `main`. Next up is phase 3 (CSV import) on branch `phase-3-csv-import`: write the edge-case test CSVs before the importer.
 - **Open questions:**
   - Negative amounts (e.g. `-45.00` refunds in bank CSVs) are rejected for now. Decide in phase 3 whether the importer skips them or stores them. (Source: `backend/app/models.py`, `PLAN.md` edge-case list)
 
