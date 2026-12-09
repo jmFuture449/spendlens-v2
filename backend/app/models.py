@@ -59,3 +59,10 @@ class Expense(ExpenseIn):
 class Category(BaseModel):
     id: int
     name: str
+
+
+class ImportResult(BaseModel):
+    """Answer of POST /import: how many rows were stored, and why the others weren't."""
+
+    imported: int
+    errors: list[str]  # e.g. "Row 7: invalid date '32.13.2026'"

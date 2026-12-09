@@ -7,11 +7,11 @@ Business logic lives in db.py (and later importer.py, reports.py).
 import sqlite3
 from collections.abc import Iterator
 
-from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, HTTPException, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import db
-from app.models import Category, Expense, ExpenseIn
+from app import db, importer
+from app.models import Category, Expense, ExpenseIn, ImportResult
 
 app = FastAPI(title="SpendLens API")
 
@@ -69,6 +69,12 @@ def put_expense(
     if expense is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"expense {expense_id} not found")
     return expense
+
+
+@app.post("/import")
+def import_csv(file: UploadFile, conn: sqlite3.Connection = Depends(get_conn)) -> ImportResult:
+    """Upload a CSV file. Always answers 200: bad rows are listed in "errors"."""
+    return importer.import_csv(conn, file.file.read())
 
 
 @app.delete("/expenses/{expense_id}", status_code=status.HTTP_204_NO_CONTENT)

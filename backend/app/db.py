@@ -99,6 +99,18 @@ def create_expense(conn: sqlite3.Connection, data: ExpenseIn, source: str = "man
     return get_expense(conn, cursor.lastrowid)
 
 
+def expense_exists(conn: sqlite3.Connection, data: ExpenseIn) -> bool:
+    """True if an expense with the same date, amount and description is already stored.
+
+    Used by the CSV import to skip rows that were imported before.
+    """
+    row = conn.execute(
+        "SELECT 1 FROM expenses WHERE date = ? AND amount_cents = ? AND description = ?",
+        (data.date, data.amount_cents, data.description),
+    ).fetchone()
+    return row is not None
+
+
 def update_expense(conn: sqlite3.Connection, expense_id: int, data: ExpenseIn) -> Expense | None:
     """Replace an expense's fields. Returns None if the expense doesn't exist."""
     _check_category(conn, data.category_id)
