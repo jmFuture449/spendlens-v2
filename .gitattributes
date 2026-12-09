@@ -1,0 +1,2 @@
+# Test CSVs must stay byte for byte (line endings, BOM, encoding): git must not convert them.
+backend/tests/fixtures/*.csv -text
