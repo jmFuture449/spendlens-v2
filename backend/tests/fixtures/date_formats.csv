@@ -1,0 +1,8 @@
+date,amount,description,category
+2026-11-03,10.00,ISO date,Other
+03.11.2026,10.00,German date,Other
+11/03/2026,10.00,Ambiguous US date,Other
+not a date,10.00,Text instead of date,Other
+32.13.2026,10.00,Impossible German date,Other
+2026-02-30,10.00,Impossible ISO date,Other
+2026-11-3,10.00,ISO without leading zero,Other

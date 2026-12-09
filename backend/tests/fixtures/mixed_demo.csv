@@ -1,0 +1,16 @@
+date,amount,description,category
+2026-11-01,850.00,Miete Wohnung,Rent
+2026-11-02,4.20,Bäckerei Müller,Groceries
+2026-11-03,63.17,Supermarkt Frisch,Groceries
+2026-11-04,58.00,Monatskarte Nahverkehr,Transport
+32.13.2026,24.90,Pizzeria Luigi,Eating out
+2026-11-06,12.50,Kino am Park,Leisure
+2026-11-07,abc,Apotheke am Markt,Health
+2026-11-08,32.00,Fitnessstudio Beitrag,Leisure
+2026-11-09,55.80,Supermarkt Frisch,Groceries
+2026-11-10,18.40,,Eating out
+2026-11-11,26.00,"Pizza, Pasta & Wein",Eating out
+2026-11-12,9.99,Apotheke am Markt,Health
+2026-11-13,47.62,Supermarkt Frisch,Groceries
+2026-11-14,15.00,Geschenk Geburtstag,Other
+2026-11-15,8.99,Online-Abo Streaming,

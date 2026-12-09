@@ -1,0 +1,14 @@
+date,amount,description,category
+2026-10-01,850.00,Miete Wohnung Oktober,Rent
+2026-10-02,4.20,Bäckerei Müller,Groceries
+2026-10-04,63.17,Supermarkt Frisch,Groceries
+2026-10-05,58.00,Monatskarte Nahverkehr,Transport
+2026-10-08,24.90,Pizzeria Luigi,Eating out
+2026-10-11,12.50,Kino am Park,Leisure
+2026-10-13,41.35,Supermarkt Frisch,Groceries
+2026-10-15,9.99,Apotheke am Markt,Health
+2026-10-18,32.00,Fitnessstudio Beitrag,Leisure
+2026-10-21,55.80,Supermarkt Frisch,Groceries
+2026-10-24,18.40,Café Sonnenschein,Eating out
+2026-10-27,15.00,Geschenk Geburtstag,Other
+2026-10-30,47.62,Supermarkt Frisch,Groceries

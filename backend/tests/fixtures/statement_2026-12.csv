@@ -1,0 +1,9 @@
+date,amount,description,category
+2026-12-01,850.00,Miete Wohnung Dezember,Rent
+2026-12-02,3.80,Bäckerei Müller,Groceries
+2026-12-03,52.40,Supermarkt Frisch,Groceries
+2026-12-05,58.00,Monatskarte Nahverkehr,Transport
+2026-12-06,14.50,Weihnachtsmarkt Glühwein,Eating out
+2026-12-07,89.99,Geschenke Weihnachten,Other
+2026-12-08,32.00,Fitnessstudio Beitrag,Leisure
+2026-12-09,8.99,Online-Abo Streaming,
