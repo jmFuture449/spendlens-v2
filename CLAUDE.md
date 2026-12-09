@@ -26,6 +26,7 @@ _To be filled in after phase 1._
 - Wait for my OK before moving on to the next phase.
 - Never commit without asking me.
 - Update `PROGRESS.md` at the end of each phase (before asking for my OK) and when we make a decision.
+- End every reply with a summary: a horizontal rule (`---`), then one quote block (`> **Summary:** …`) of 1–2 short sentences saying what you did (or the key answer) and what's next or waiting on me.
 
 ## Project notes rules
 - Never store passwords, API keys or real bank details (names, IBANs) in the project, including sample CSVs.

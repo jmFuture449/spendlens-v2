@@ -18,6 +18,7 @@ _Choices made along the way, and why. Newest at the bottom._
 | 2026-12-09 | `.gitignore` ignores the SQLite database (`*.db`) and `.env` | Keeps real expense data and API keys out of git | `.gitignore` |
 | 2026-12-09 | One git branch per phase (`phase-<n>-<topic>`), merged into `main` after Jacqueline's OK; `/git-helper` skill advises on branches and commits but never runs git changes itself | Jacqueline wants to run git commands manually while learning | Jacqueline decided, `.claude/skills/git-helper/SKILL.md` |
 | 2026-12-09 | Commit messages follow Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`), optional second `-m` for the why | Easy-to-scan history, common in teams | Jacqueline decided, `.claude/skills/git-helper/SKILL.md` |
+| 2026-12-09 | Every Claude reply ends with a 1–2 sentence summary in a quote block after a `---` line; set as a rule in `CLAUDE.md`, not a hook | Easier to follow long conversations; a hook can't write the summary itself | Jacqueline decided, `CLAUDE.md` |
 
 ## Gotchas
 _Things that went wrong once and shouldn't again._
