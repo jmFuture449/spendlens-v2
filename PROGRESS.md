@@ -5,7 +5,7 @@ Phase checkboxes and the time log stay in `PLAN.md`; this file holds what the pl
 Every entry says where it comes from: a file, a test, or "Jacqueline decided".
 
 ## Where we are
-- **Current phase:** phase 2 (DB schema + expense CRUD) done (Jacqueline's OK on 2026-12-09) and merged into `main`. Phase 3 (CSV import) in progress on branch `phase-3-csv-import`: test CSVs and all expected results are done; next step is writing the importer tests, then the importer.
+- **Current phase:** phase 2 (DB schema + expense CRUD) done (Jacqueline's OK on 2026-12-09) and merged into `main`. Phase 3 (CSV import) on branch `phase-3-csv-import`: importer and `POST /import` written, all 94 tests pass; waiting for Jacqueline's OK to mark phase 3 done.
 - **Open questions:** none right now.
 
 ## Decisions
@@ -42,6 +42,8 @@ _Choices made along the way, and why. Newest at the bottom._
 | 2026-12-09 | Rows with more values than header columns are rejected (too few were already an error) | Usually an unquoted comma, e.g. `12,50`, which would shift the data silently | Jacqueline decided, `backend/tests/fixtures/README.md` |
 | 2026-12-09 | Categories match case-insensitively and ignoring spaces; unknown categories are rejected with the list of allowed names; empty category stays allowed | Same rule as the manual API; empty rows can later be filled by the AI stretch goal | Jacqueline decided, `backend/tests/fixtures/README.md` |
 | 2026-12-09 | Rows matching an expense that existed before the import (same date, amount, description) are skipped and reported in `errors`; repeats inside one file are imported | Protects against importing the same statement twice without losing real repeat purchases; keeps the `{imported, errors[]}` API from `PLAN.md` | Jacqueline decided, `backend/tests/fixtures/README.md` |
+| 2026-12-09 | Importer interface: `parse_date` → ISO string, `parse_amount` → int cents, `parse_csv(bytes, categories)` → `(valid_rows, errors)` with row numbers; errors are strings starting `Row <n>:` (file-level problems use `Row 1:` or a plain message for an empty file); `POST /import` takes a form upload in the field `file` and always answers 200 with `{imported, errors[]}` | Pure functions are easy to test without a database; matches `PLAN.md` (`importer.py`: CSV → (valid_rows, errors)) | `backend/tests/test_importer.py`, `backend/tests/test_import_api.py` |
+| 2026-12-09 | Added `python-multipart` (pinned in `backend/requirements.txt`) for the file upload | Gives a real "Choose file" button in `/docs`, so CSVs (incl. BOM and Windows-1252) can be tested by hand; standard FastAPI way | Jacqueline decided, `backend/requirements.txt` |
 
 ## Gotchas
 _Things that went wrong once and shouldn't again._
@@ -49,6 +51,9 @@ _Things that went wrong once and shouldn't again._
 - Port 8000 is taken by Windows (process "System") on this machine: use 8001 for the backend. If the port ever changes, update `API_URL` in `frontend/src/App.tsx`, the commands in `CLAUDE.md` and `.claude/launch.json` too. (Source: port check in phase 1)
 
 - Real bank data never goes in the project: a converted statement of Jacqueline's lives in her Downloads folder, outside the project. (Source: `CLAUDE.md` project notes rules)
+
+- For the presentation (`PLAN.md`: "document which cases the AI got wrong"): the importer passed all 65 new tests on the first run because the edge cases were agreed and tested first. The one mistake was in a test: Claude's mental sum of the November file was wrong (167,714 instead of 154,714 cents), caught by letting Python add it up. Lesson: compute expected numbers, don't guess them. (Source: `backend/tests/test_import_api.py`)
+- Don't upload test files through `/docs` while `npm run backend` is running: it writes into the real `backend/spendlens.db`. (Source: `backend/app/db.py` DB_PATH)
 
 ## Session log
 _One line per session: what got done._
@@ -63,3 +68,5 @@ _One line per session: what got done._
 | 2026-12-09 | Phase 3 prep: 20 made-up test CSVs in `backend/tests/fixtures/` (3 monthly statements + edge cases incl. BOM and Windows-1252 files) with a README of expected results |
 | 2026-12-09 | Looked at one transaction from Jacqueline's bank PDF (screenshot); converted it to a CSV outside the project; added PDF import to `PLAN.md` as an idea for later |
 | 2026-12-09 | Went through all 10 open importer edge cases with Jacqueline; added test rows for the new rules; conversion rule added to the PDF idea in `PLAN.md` |
+| 2026-12-09 | Wrote the importer tests before the importer: unit tests for dates, amounts and parsing + API tests for every fixture file and duplicate handling; all new tests fail as expected, the 29 old ones pass |
+| 2026-12-09 | Phase 3: added `python-multipart`, wrote `importer.py`, `db.expense_exists` and `POST /import`; 94 tests pass; checked the file button in `/docs` (no upload, real DB) |
