@@ -88,7 +88,7 @@ GET             /categories
 
 | # | Phase | Hours | Done when… | Status |
 |---|---|---|---|---|
-| 1 | Setup: both apps running, frontend can call backend (CORS) | 2 | React shows "hello" from a FastAPI endpoint | ☐ |
+| 1 | Setup: both apps running, frontend can call backend (CORS) | 2 | React shows "hello" from a FastAPI endpoint | ☑ |
 | 2 | Backend: DB schema + expense CRUD API + tests | 4 | Add / edit / delete work in `/docs`, tests pass | ☐ |
 | 3 | Backend: CSV import + edge-case tests | 5 | Broken CSVs import valid rows and return row-level errors | ☐ |
 | 4 | Backend: monthly summary + budgets + alerts | 2 | `GET /summary/2026-11` returns totals and over-budget flags | ☐ |

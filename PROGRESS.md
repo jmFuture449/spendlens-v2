@@ -5,7 +5,7 @@ Phase checkboxes and the time log stay in `PLAN.md`; this file holds what the pl
 Every entry says where it comes from: a file, a test, or "Jacqueline decided".
 
 ## Where we are
-- **Current phase:** phase 1 (setup) built and checked on branch `phase-1-setup`; waiting for Jacqueline's OK. Next up is phase 2 (DB schema + expense CRUD).
+- **Current phase:** phase 1 (setup) done (Jacqueline's OK on 2026-12-09) and merged into `main`. Next up is phase 2 (DB schema + expense CRUD) on branch `phase-2-expense-crud`.
 - **Open questions:** none.
 
 ## Decisions
