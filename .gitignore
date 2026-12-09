@@ -1,0 +1,28 @@
+# --- Python (backend) ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# --- Node / Vite (frontend) ---
+node_modules/
+dist/
+
+# --- SpendLens data and secrets ---
+# The SQLite database holds real expense data
+*.db
+*.sqlite
+*.sqlite3
+# API keys (e.g. for the AI categorization stretch goal)
+.env
+.env.*
+
+# --- Windows / editors ---
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# --- Claude Code personal settings ---
+.claude/settings.local.json

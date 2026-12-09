@@ -1,0 +1,147 @@
+# SpendLens v2 – Project Plan
+
+Expense and budget management app for the AI Engineering training final project.
+
+**Time budget:** 24 hours of work over ~1.5 weeks.
+**Guiding rule:** small, tested layers. Backend first, frontend second, extras only if time is left.
+
+---
+
+## Scope
+
+### In scope
+- Enter, edit, delete expenses
+- CSV import with error handling for invalid rows (the core of the project)
+- Monthly summary by category
+- Monthly budgets per category with over-budget alerts
+- SQLite storage
+- Simple web interface (React + TypeScript)
+
+### Stretch goal (only if phases 1–5 are done with time to spare)
+- AI categorization of uncategorized expenses (~2 h, taken from the buffer)
+
+### Out of scope
+Login / user accounts, CLI, router library, charts, UI component library, Docker, deployment, n8n workflow.
+
+---
+
+## Tech stack
+
+| Part | Choice | Why |
+|---|---|---|
+| Backend | Python + FastAPI | Little code per endpoint; built-in test page at `/docs` |
+| Database | SQLite (built-in `sqlite3`) | Nothing to install |
+| Frontend | React + TypeScript via Vite | Standard setup, minimal configuration |
+| Styling | Plain CSS | No time for a UI library |
+| Tests | pytest (backend only) | CSV edge cases live in the backend |
+
+---
+
+## Folder structure
+
+```
+spendlens-v2/
+  PLAN.md
+  backend/
+    app/
+      main.py         # FastAPI app + routes (no business logic)
+      db.py           # connection, schema, queries
+      models.py       # data classes + validation
+      importer.py     # CSV parsing -> (valid_rows, errors)
+      reports.py      # monthly summary, budget alerts
+      categorizer.py  # (stretch) AI categorization
+    tests/
+      fixtures/       # sample CSVs, including broken ones
+  frontend/           # Vite React + TypeScript app
+```
+
+---
+
+## Data model
+
+```
+categories:  id, name (unique)
+expenses:    id, date, amount_cents, description, category_id (nullable),
+             source ('manual' | 'csv'), created_at
+budgets:     id, category_id, month ('YYYY-MM'), limit_cents
+```
+
+- Store money as **integer cents**, never floats.
+- Store dates as ISO `YYYY-MM-DD`.
+
+---
+
+## API
+
+```
+GET/POST        /expenses
+PUT/DELETE      /expenses/{id}
+POST            /import                       (CSV upload -> {imported, errors[]})
+GET             /summary/{month}              (totals per category + over-budget flags)
+PUT             /budgets/{month}/{category}
+GET             /categories
+```
+
+---
+
+## Phases and time budget
+
+| # | Phase | Hours | Done when… | Status |
+|---|---|---|---|---|
+| 1 | Setup: both apps running, frontend can call backend (CORS) | 2 | React shows "hello" from a FastAPI endpoint | ☐ |
+| 2 | Backend: DB schema + expense CRUD API + tests | 4 | Add / edit / delete work in `/docs`, tests pass | ☐ |
+| 3 | Backend: CSV import + edge-case tests | 5 | Broken CSVs import valid rows and return row-level errors | ☐ |
+| 4 | Backend: monthly summary + budgets + alerts | 2 | `GET /summary/2026-11` returns totals and over-budget flags | ☐ |
+| 5 | Frontend: 3 screens | 7 | Everything can be demoed in the browser | ☐ |
+| 6 | Buffer, README, presentation prep | 4 | | ☐ |
+|   | **Total** | **24** | | |
+
+**Finish and test the backend (phases 2–4) before writing any React.**
+
+---
+
+## Frontend screens (simple tabs, no routing)
+
+1. **Expenses** – table with edit/delete + "add expense" form
+2. **Import** – file upload -> "12 imported, 3 rejected" + list of rejected rows with reasons
+3. **Monthly summary** – month picker, totals per category, budget input per category, over-budget in red
+
+---
+
+## CSV import – edge-case test plan
+
+Write these broken test CSVs **before** asking the AI to write the importer, then check whether its code handles them. The importer must **never crash on one bad row**: import the valid rows and report errors like `Row 7: invalid date '32.13.2026'`.
+
+- **Empty fields:** missing amount, date or description
+- **Date formats:** `2026-11-03`, `03.11.2026`, `11/03/2026` (ambiguous!), `not a date`
+- **Amounts:** `12,50` (German decimal comma), `1.234,56`, `-45.00`, `€12`, empty, `abc`
+- **Special characters:** umlauts (`Bäckerei Müller`), commas inside quoted fields, emoji
+- **Encodings:** UTF-8 with BOM (Excel exports), Latin-1 / Windows-1252 (German banks)
+- **Delimiters:** `;` vs `,`
+- **Structure:** missing header, extra columns, blank lines, empty file, duplicate rows (same file imported twice)
+
+Document which cases the AI-generated code got wrong at first. That makes good material for the presentation.
+
+---
+
+## Stretch: AI categorization
+
+- Send description + amount; ask for **one category from the existing list** (structured output, so it can't invent categories).
+- Manual correction always possible.
+- No API key or API failure -> leave the expense uncategorized, don't crash.
+- Mock the API in tests (no network, no cost).
+
+---
+
+## Working rules
+
+- Give the AI **one phase at a time**, with the "done when" from the table.
+- After each phase: run it yourself, then **commit to git**.
+- Ask the AI to explain any code you don't understand. You'll need to present it.
+- Track hours. If a phase runs more than 50% over, **cut scope** instead of pushing through.
+
+## Time log
+
+| Date | Phase | Hours | Notes |
+|---|---|---|---|
+| | | | |
