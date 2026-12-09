@@ -9,7 +9,20 @@ Current status, decisions and gotchas: see `PROGRESS.md`. Read it at the start o
 - Frontend: React + TypeScript (Vite), plain CSS — in `frontend/`
 
 ## Commands
-_To be filled in after phase 1._
+All commands are for PowerShell, run from the project folder. The backend runs on port **8001** (Windows uses 8000 on this machine).
+
+Backend (first time only: create the venv and install libraries):
+- `python -m venv backend\.venv`
+- `backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt`
+
+Start the backend (http://localhost:8001, test page at http://localhost:8001/docs):
+- `backend\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --app-dir backend --port 8001`
+
+Frontend (first time only: `npm install --prefix frontend`); start it at http://localhost:5173:
+- `npm run dev --prefix frontend`
+
+Tests (from phase 2):
+- `backend\.venv\Scripts\python.exe -m pytest backend`
 
 ## Rules for the code
 - Money is stored as integer cents, never floats.
