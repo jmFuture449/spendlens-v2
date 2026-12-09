@@ -144,4 +144,4 @@ Document which cases the AI-generated code got wrong at first. That makes good m
 
 | Date | Phase | Hours | Notes |
 |---|---|---|---|
-| | | | |
+| 2026-12-09 | 1 – Setup | 1.5 | Under budget (2 h). Backend on port 8001 because Windows uses 8000. |
