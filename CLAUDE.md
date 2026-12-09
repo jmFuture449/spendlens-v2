@@ -21,7 +21,7 @@ Start the backend (http://localhost:8001, test page at http://localhost:8001/doc
 Frontend (first time only: `npm install --prefix frontend`); start it at http://localhost:5173:
 - `npm run dev --prefix frontend`
 
-Tests (from phase 2):
+Tests:
 - `backend\.venv\Scripts\python.exe -m pytest backend`
 
 ## Rules for the code

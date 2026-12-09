@@ -5,8 +5,9 @@ Phase checkboxes and the time log stay in `PLAN.md`; this file holds what the pl
 Every entry says where it comes from: a file, a test, or "Jacqueline decided".
 
 ## Where we are
-- **Current phase:** phase 1 (setup) done (Jacqueline's OK on 2026-12-09) and merged into `main`. Next up is phase 2 (DB schema + expense CRUD) on branch `phase-2-expense-crud`.
-- **Open questions:** none.
+- **Current phase:** phase 2 (DB schema + expense CRUD) built on branch `phase-2-expense-crud`: 29 tests pass, add/edit/delete checked against the running API. Waiting for Jacqueline's OK. Next up is phase 3 (CSV import).
+- **Open questions:**
+  - Negative amounts (e.g. `-45.00` refunds in bank CSVs) are rejected for now. Decide in phase 3 whether the importer skips them or stores them. (Source: `backend/app/models.py`, `PLAN.md` edge-case list)
 
 ## Decisions
 _Choices made along the way, and why. Newest at the bottom._
@@ -22,6 +23,10 @@ _Choices made along the way, and why. Newest at the bottom._
 | 2026-12-09 | Added `uvicorn` (not named in `PLAN.md`) to run FastAPI; library versions pinned in `backend/requirements.txt` | FastAPI needs a server to run; pinning keeps installs reproducible | Jacqueline approved the phase 1 plan, `backend/requirements.txt` |
 | 2026-12-09 | Backend runs on port 8001 instead of the usual 8000 | Port 8000 is held by a Windows system process on this machine | Port check during phase 1, `frontend/src/App.tsx`, `CLAUDE.md` |
 | 2026-12-09 | Run Python via `backend\.venv\Scripts\python.exe` instead of activating the venv | PowerShell often blocks the activation script; the direct path always works | `CLAUDE.md` Commands |
+| 2026-12-09 | Added `httpx2` (test-only) for FastAPI's `TestClient`; replaced the first choice `httpx` | Lets tests call the API without starting a server; Starlette deprecated `httpx` and picks `httpx2` automatically | Jacqueline decided, `backend/requirements.txt` |
+| 2026-12-09 | Starter categories created automatically: Groceries, Rent, Transport, Eating out, Leisure, Health, Other | API needs categories; a "create category" feature is outside `PLAN.md` | Jacqueline decided, `backend/app/db.py` |
+| 2026-12-09 | Expense rules: `amount_cents` must be a whole number > 0 (no floats, no strings); date strictly `YYYY-MM-DD` and a real calendar day; description trimmed and non-empty; unknown category → 400 | Matches the money/date rules in `CLAUDE.md`; bad input never reaches the DB | `backend/app/models.py`, `backend/tests/test_expenses.py` |
+| 2026-12-09 | Each request opens its own DB connection; tests use a temporary DB file per test | Simple and keeps tests away from real data | `backend/app/main.py`, `backend/tests/conftest.py` |
 
 ## Gotchas
 _Things that went wrong once and shouldn't again._
@@ -37,3 +42,4 @@ _One line per session: what got done._
 | 2026-12-09 | Added `.gitignore` (git init done, nothing committed yet) |
 | 2026-12-09 | First push to GitHub (branch renamed `master` → `main`); added `/git-helper` skill |
 | 2026-12-09 | Phase 1: FastAPI backend with `GET /hello` + CORS, Vite React frontend shows the message; checked in browser incl. error when backend is down |
+| 2026-12-09 | Phase 2: SQLite schema, starter categories, expense CRUD + `GET /categories`, 29 pytest tests passing |
