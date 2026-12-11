@@ -5,7 +5,7 @@ Phase checkboxes and the time log stay in `PLAN.md`; this file holds what the pl
 Every entry says where it comes from: a file, a test, or "Jacqueline decided".
 
 ## Where we are
-- **Current phase:** phase 4 (monthly summary + budgets + alerts) on branch `phase-4-summary-budgets`. Phase 3 is merged into `main` (its branch deleted). The 5 open design questions are decided (see Decisions, 2026-12-11); tests written (`backend/tests/test_summary_budgets.py`, 31 tests; they fail until the code exists); next step is `reports.py`, the budget queries in `db.py` and the two endpoints.
+- **Current phase:** phase 4 (monthly summary + budgets + alerts) done (Jacqueline's OK on 2026-12-11, 1.5 h). Next: merge `phase-4-summary-budgets` into `main`, then phase 5 (frontend, 3 screens) on a new branch `phase-5-frontend`. Time used so far: 7 of 24 h (`PLAN.md` time log).
 - **Open questions:** none right now.
 
 ## Decisions
@@ -35,6 +35,7 @@ _Choices made along the way, and why. Newest at the bottom._
 | 2026-12-11 | The summary always lists all categories, with 0 if nothing was spent | The phase 5 summary screen needs a budget input for every category | Jacqueline decided |
 | 2026-12-11 | "Close to your limit" warning (e.g. at 90 %) added to `PLAN.md` as an idea for later, not part of phase 4 | Nice extra, but outside the agreed scope | Jacqueline decided |
 | 2026-12-11 | Response shapes: `PUT /budgets` → `{month, category_id, limit_cents}`; `GET /summary/{month}` → `{month, total_cents, categories: [{category_id, name, spent_cents, limit_cents, over_budget}]}`, categories A–Z then "Uncategorized"; `limit_cents` is `null` without a budget; invalid month (not `YYYY-MM`) → 422; budget limit must be whole cents > 0 | Follows `PLAN.md` ("totals per category + over-budget flags") and the money rule in `CLAUDE.md` | `backend/tests/test_summary_budgets.py` |
+| 2026-12-11 | Carry-over is done in SQL: per category, the budget with the newest month `<=` the requested month (`YYYY-MM` strings sort like dates); setting a budget twice for the same month updates it (`ON CONFLICT ... DO UPDATE`) | One query, no schema change; the table already allows only one budget per category and month | `backend/app/db.py` |
 | 2026-12-09 | The CSV importer accepts German dates (`dd.mm.yyyy`) as well as ISO dates | Jacqueline lives in Germany; German bank exports use this format | Jacqueline decided |
 | 2026-12-09 | Test CSVs in `backend/tests/fixtures/` are excluded from git line-ending conversion (`-text` in `.gitattributes`) | Tests need the exact bytes (CRLF, BOM, Windows-1252) | Jacqueline decided, `.gitattributes` |
 | 2026-12-09 | PDF statement import added to `PLAN.md` as an "idea for later", outside the 24 h scope | Jacqueline's bank only gives PDFs, but PDF parsing is too big for the buffer and needs a new library | Jacqueline decided, `PLAN.md` |
@@ -82,3 +83,5 @@ _One line per session: what got done._
 | 2026-12-09 | Phase 3 merged into `main` and its branch deleted; new branch `phase-4-summary-budgets`; switched command instructions from PowerShell to cmd |
 | 2026-12-11 | Decided the 5 open phase 4 design questions with Jacqueline; added the 90 % warning idea to `PLAN.md` |
 | 2026-12-11 | Wrote the phase 4 tests before the code (budgets, summary totals, over-budget flags, carry-over); 30 of 31 fail as expected, the 94 old ones pass |
+| 2026-12-11 | Phase 4 code: `reports.py`, `db.set_budget` / `budgets_for_month` / `spent_per_category`, two endpoints; 125 tests pass; checked `GET /summary/2026-11` and the 422 for `2026-13` in the running app (read-only, real DB untouched) |
+| 2026-12-11 | Jacqueline tested phase 4 in `/docs` (with database backup) and gave her OK; phase 4 marked done in `PLAN.md` (1.5 h) |

@@ -96,7 +96,7 @@ GET             /categories
 | 1 | Setup: both apps running, frontend can call backend (CORS) | 2 | React shows "hello" from a FastAPI endpoint | ☑ |
 | 2 | Backend: DB schema + expense CRUD API + tests | 4 | Add / edit / delete work in `/docs`, tests pass | ☑ |
 | 3 | Backend: CSV import + edge-case tests | 5 | Broken CSVs import valid rows and return row-level errors | ☑ |
-| 4 | Backend: monthly summary + budgets + alerts | 2 | `GET /summary/2026-11` returns totals and over-budget flags | ☐ |
+| 4 | Backend: monthly summary + budgets + alerts | 2 | `GET /summary/2026-11` returns totals and over-budget flags | ☑ |
 | 5 | Frontend: 3 screens | 7 | Everything can be demoed in the browser | ☐ |
 | 6 | Buffer, README, presentation prep | 4 | | ☐ |
 |   | **Total** | **24** | | |
@@ -152,3 +152,4 @@ Document which cases the AI-generated code got wrong at first. That makes good m
 | 2026-12-09 | 1 – Setup | 1.5 | Under budget (2 h). Backend on port 8001 because Windows uses 8000. |
 | 2026-12-09 | 2 – Expense CRUD | 2 | Under budget (4 h). Switched test library httpx → httpx2; added short npm scripts. |
 | 2026-12-09 | 3 – CSV import | 2 | Under budget (5 h). Agreed all edge cases before writing tests; importer passed all tests on the first run. Added `python-multipart`. |
+| 2026-12-11 | 4 – Summary + budgets | 1.5 | Under budget (2 h). Decided 5 design questions first (category id, Uncategorized line, carry-over, over = more than limit, all categories shown); passed all tests on the first run. |
