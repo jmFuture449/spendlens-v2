@@ -26,6 +26,7 @@ Login / user accounts, CLI, router library, charts, UI component library, Docker
 ### Ideas for later (not part of the 24 h)
 - **PDF statement import:** upload a bank statement PDF, turn its transaction table into rows, then hand them to the existing CSV importer logic. Needs a PDF library (e.g. `pdfplumber`); every bank's layout differs, so it's too big for the buffer. Things seen in Jacqueline's bank PDF: two dates per row (booking + value date), expenses as negative amounts with a decimal comma (`-13,05`), descriptions spread over several lines with card numbers and reference numbers.
   **Conversion rule (Jacqueline decided):** minus in the PDF = expense → store as a positive amount (`-13,05` → `13.05`); plus = income or refund → leave it out. The CSV importer itself rejects negative amounts as a safety net.
+- **"Close to your limit" warning:** flag a category when spending reaches e.g. 90 % of its budget (in addition to the over-budget flag), shown e.g. in orange in the summary.
 
 ---
 

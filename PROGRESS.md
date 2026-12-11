@@ -5,7 +5,7 @@ Phase checkboxes and the time log stay in `PLAN.md`; this file holds what the pl
 Every entry says where it comes from: a file, a test, or "Jacqueline decided".
 
 ## Where we are
-- **Current phase:** phase 3 (CSV import) done (Jacqueline's OK on 2026-12-09, 2 h). Next: merge `phase-3-csv-import` into `main`, then phase 4 (monthly summary + budgets + alerts) on a new branch `phase-4-summary-budgets`.
+- **Current phase:** phase 4 (monthly summary + budgets + alerts) on branch `phase-4-summary-budgets`. Phase 3 is merged into `main` (its branch deleted). The 5 open design questions are decided (see Decisions, 2026-12-11); next step is writing the tests, then `reports.py`, the budget queries and the two endpoints.
 - **Open questions:** none right now.
 
 ## Decisions
@@ -28,6 +28,12 @@ _Choices made along the way, and why. Newest at the bottom._
 | 2026-12-09 | Each request opens its own DB connection; tests use a temporary DB file per test | Simple and keeps tests away from real data | `backend/app/main.py`, `backend/tests/conftest.py` |
 | 2026-12-09 | Short npm scripts in a root `package.json`: `npm run backend`, `npm run frontend`, `npm test`; no single "start both" command for now (would need an extra library) | Long commands were hard to remember | Jacqueline decided, `package.json` |
 | 2026-12-09 | Commands are given for cmd (Command Prompt), not PowerShell | Jacqueline works in cmd; PowerShell-only commands like `Copy-Item` failed there | Jacqueline decided, `CLAUDE.md`, `.claude/skills/git-helper/SKILL.md` |
+| 2026-12-11 | `PUT /budgets/{month}/{category}` takes the category **id**; body `{"limit_cents": <int>}`; unknown id → 404 | Matches `category_id` in the expense API; ids have no spaces or umlauts in the URL | Jacqueline decided |
+| 2026-12-11 | The summary shows expenses without a category as a separate "Uncategorized" line (no budget, never over budget), only when there are any | Otherwise the monthly total would be lower than what was really spent | Jacqueline decided |
+| 2026-12-11 | Budgets carry over: if a month has no budget for a category, the most recent earlier month's budget applies; setting a new one changes it from that month on | Most budgets stay the same; avoids re-entering them every month. No schema or API change, only the summary query | Jacqueline decided |
+| 2026-12-11 | A category is over budget only when spent > limit (exactly the limit is OK) | "Over budget" means more than planned; whole cents mean no rounding fuzz | Jacqueline decided |
+| 2026-12-11 | The summary always lists all categories, with 0 if nothing was spent | The phase 5 summary screen needs a budget input for every category | Jacqueline decided |
+| 2026-12-11 | "Close to your limit" warning (e.g. at 90 %) added to `PLAN.md` as an idea for later, not part of phase 4 | Nice extra, but outside the agreed scope | Jacqueline decided |
 | 2026-12-09 | The CSV importer accepts German dates (`dd.mm.yyyy`) as well as ISO dates | Jacqueline lives in Germany; German bank exports use this format | Jacqueline decided |
 | 2026-12-09 | Test CSVs in `backend/tests/fixtures/` are excluded from git line-ending conversion (`-text` in `.gitattributes`) | Tests need the exact bytes (CRLF, BOM, Windows-1252) | Jacqueline decided, `.gitattributes` |
 | 2026-12-09 | PDF statement import added to `PLAN.md` as an "idea for later", outside the 24 h scope | Jacqueline's bank only gives PDFs, but PDF parsing is too big for the buffer and needs a new library | Jacqueline decided, `PLAN.md` |
@@ -73,3 +79,4 @@ _One line per session: what got done._
 | 2026-12-09 | Phase 3: added `python-multipart`, wrote `importer.py`, `db.expense_exists` and `POST /import`; 94 tests pass; checked the file button in `/docs` (no upload, real DB) |
 | 2026-12-09 | Jacqueline tested the importer in `/docs` and gave her OK; phase 3 marked done in `PLAN.md` (2 h) |
 | 2026-12-09 | Phase 3 merged into `main` and its branch deleted; new branch `phase-4-summary-budgets`; switched command instructions from PowerShell to cmd |
+| 2026-12-11 | Decided the 5 open phase 4 design questions with Jacqueline; added the 90 % warning idea to `PLAN.md` |
