@@ -5,7 +5,7 @@ Phase checkboxes and the time log stay in `PLAN.md`; this file holds what the pl
 Every entry says where it comes from: a file, a test, or "Jacqueline decided".
 
 ## Where we are
-- **Current phase:** phase 5 (frontend). Design part done (Jacqueline's OK on 2026-12-11): 3 screens for desktop and phone plus 8 states in the "SpendLens screens" canvas, built from the SpendLens design system (both claude.ai artifacts). Next: build the screens in React on branch `phase-5-frontend`. Phase 4 is merged into `main`. Time used so far: 7 of 24 h, design hours not logged yet (`PLAN.md` time log).
+- **Current phase:** phase 5 (frontend). Design part done (Jacqueline's OK on 2026-12-11): 3 screens for desktop and phone plus 8 states in the "SpendLens screens" canvas, built from the SpendLens design system (both claude.ai artifacts). Next: build the screens in React on branch `phase-5-frontend`. Phase 4 is merged into `main`. Time used so far: 9.5 of 24 h, of which 2.5 h for the design; 4.5 h of phase 5 left for React (`PLAN.md` time log).
 - **Open questions:** none right now (the German label question is gone: the interface stays English, see Decisions).
 
 ## Decisions
@@ -108,3 +108,4 @@ _One line per session: what got done._
 | 2026-12-11 | Screens reordered (Summary first), stacked phone lists for expenses and budgets; design system README and sidebar order updated |
 | 2026-12-11 | Designed 6 state screens (empty month, loading, no expenses, form errors + delete confirm, server not reachable, file rejected) with real backend messages |
 | 2026-12-11 | Added phone lists to 3 state screens and designed 2 more import states (uploading, file has no rows) |
+| 2026-12-11 | Phase 5 design done (Jacqueline's OK), 2.5 h logged in `PLAN.md` |

@@ -160,3 +160,4 @@ Document which cases the AI-generated code got wrong at first. That makes good m
 | 2026-12-09 | 2 – Expense CRUD | 2 | Under budget (4 h). Switched test library httpx → httpx2; added short npm scripts. |
 | 2026-12-09 | 3 – CSV import | 2 | Under budget (5 h). Agreed all edge cases before writing tests; importer passed all tests on the first run. Added `python-multipart`. |
 | 2026-12-11 | 4 – Summary + budgets | 1.5 | Under budget (2 h). Decided 5 design questions first (category id, Uncategorized line, carry-over, over = more than limit, all categories shown); passed all tests on the first run. |
+| 2026-12-11 | 5 – Frontend (design) | 2.5 | Design part of phase 5: SpendLens design system, 3 screens for desktop and phone, 8 states, in Claude Design. 4.5 h of the phase budget (7 h) left for building the React screens. |
