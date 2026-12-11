@@ -1,17 +1,27 @@
 """SpendLens API: the FastAPI app and its routes.
 
 Routes stay thin: they translate HTTP to function calls and back.
-Business logic lives in db.py (and later importer.py, reports.py).
+Business logic lives in db.py, importer.py and reports.py.
 """
 
 import sqlite3
 from collections.abc import Iterator
+from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException, UploadFile, status
+from fastapi import Depends, FastAPI, HTTPException, Path, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import db, importer
-from app.models import Category, Expense, ExpenseIn, ImportResult
+from app import db, importer, reports
+from app.models import (
+    MONTH_PATTERN,
+    Budget,
+    BudgetIn,
+    Category,
+    Expense,
+    ExpenseIn,
+    ImportResult,
+    MonthSummary,
+)
 
 app = FastAPI(title="SpendLens API")
 
@@ -81,3 +91,24 @@ def import_csv(file: UploadFile, conn: sqlite3.Connection = Depends(get_conn)) -
 def remove_expense(expense_id: int, conn: sqlite3.Connection = Depends(get_conn)) -> None:
     if not db.delete_expense(conn, expense_id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"expense {expense_id} not found")
+
+
+# A month in the URL like "2026-11"; anything else gets a 422 answer.
+Month = Annotated[str, Path(pattern=MONTH_PATTERN, examples=["2026-11"])]
+
+
+@app.put("/budgets/{month}/{category_id}")
+def put_budget(
+    month: Month, category_id: int, data: BudgetIn, conn: sqlite3.Connection = Depends(get_conn)
+) -> Budget:
+    """Set the monthly limit for one category. It also applies to later months until changed."""
+    try:
+        return db.set_budget(conn, month, category_id, data.limit_cents)
+    except db.UnknownCategoryError as error:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(error))
+
+
+@app.get("/summary/{month}")
+def get_summary(month: Month, conn: sqlite3.Connection = Depends(get_conn)) -> MonthSummary:
+    """Totals per category for one month, with budgets and over-budget flags."""
+    return reports.monthly_summary(conn, month)

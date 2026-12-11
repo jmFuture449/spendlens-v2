@@ -66,3 +66,44 @@ class ImportResult(BaseModel):
 
     imported: int
     errors: list[str]  # e.g. "Row 7: invalid date '32.13.2026'"
+
+
+# --- Budgets and monthly summary (phase 4) ------------------------------------
+
+# A month in the URL, e.g. "2026-11". FastAPI answers 422 if it doesn't fit.
+MONTH_PATTERN = r"^\d{4}-(0[1-9]|1[0-2])$"
+
+
+class BudgetIn(BaseModel):
+    """What the client sends to set a budget: the monthly limit in cents."""
+
+    limit_cents: StrictInt  # strict: 30000 is OK, 300.50 or "30000" is rejected
+
+    @field_validator("limit_cents")
+    @classmethod
+    def limit_must_be_positive(cls, value: int) -> int:
+        if value <= 0:
+            raise ValueError("limit_cents must be greater than 0")
+        return value
+
+
+class Budget(BaseModel):
+    month: str  # YYYY-MM
+    category_id: int
+    limit_cents: int
+
+
+class SummaryLine(BaseModel):
+    """One line of the monthly summary: a category (or "Uncategorized")."""
+
+    category_id: int | None  # None for the "Uncategorized" line
+    name: str
+    spent_cents: int
+    limit_cents: int | None  # None if there is no budget
+    over_budget: bool
+
+
+class MonthSummary(BaseModel):
+    month: str
+    total_cents: int
+    categories: list[SummaryLine]

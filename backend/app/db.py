@@ -6,7 +6,7 @@ Routes in main.py call these functions; they never write SQL themselves.
 import sqlite3
 from pathlib import Path
 
-from app.models import Category, Expense, ExpenseIn
+from app.models import Budget, Category, Expense, ExpenseIn
 
 # The database file lives in backend/ and is ignored by git (*.db).
 # Tests point this at a temporary file instead.
@@ -130,3 +130,45 @@ def delete_expense(conn: sqlite3.Connection, expense_id: int) -> bool:
     cursor = conn.execute("DELETE FROM expenses WHERE id = ?", (expense_id,))
     conn.commit()
     return cursor.rowcount > 0
+
+
+# --- Budgets and monthly totals (phase 4) -----------------------------------------
+
+def set_budget(conn: sqlite3.Connection, month: str, category_id: int, limit_cents: int) -> Budget:
+    """Store the budget for one category and month, replacing an existing one."""
+    _check_category(conn, category_id)
+    # "ON CONFLICT ... DO UPDATE": if this category already has a budget for this
+    # month (the table allows only one), change it instead of adding a second row.
+    conn.execute(
+        "INSERT INTO budgets (category_id, month, limit_cents) VALUES (?, ?, ?) "
+        "ON CONFLICT (category_id, month) DO UPDATE SET limit_cents = excluded.limit_cents",
+        (category_id, month, limit_cents),
+    )
+    conn.commit()
+    return Budget(month=month, category_id=category_id, limit_cents=limit_cents)
+
+
+def budgets_for_month(conn: sqlite3.Connection, month: str) -> dict[int, int]:
+    """{category_id: limit_cents} of the budgets that apply in this month.
+
+    Budgets carry over: for each category, take the newest budget from this
+    month or earlier. "YYYY-MM" strings sort like dates, so <= and MAX work.
+    """
+    rows = conn.execute(
+        "SELECT category_id, limit_cents FROM budgets AS b "
+        "WHERE month = (SELECT MAX(month) FROM budgets "
+        "               WHERE category_id = b.category_id AND month <= ?)",
+        (month,),
+    ).fetchall()
+    return {row["category_id"]: row["limit_cents"] for row in rows}
+
+
+def spent_per_category(conn: sqlite3.Connection, month: str) -> dict[int | None, int]:
+    """{category_id: total cents} spent in this month. None = uncategorized."""
+    # Dates are stored as YYYY-MM-DD, so the first 7 characters are the month.
+    rows = conn.execute(
+        "SELECT category_id, SUM(amount_cents) AS spent FROM expenses "
+        "WHERE substr(date, 1, 7) = ? GROUP BY category_id",
+        (month,),
+    ).fetchall()
+    return {row["category_id"]: row["spent"] for row in rows}
