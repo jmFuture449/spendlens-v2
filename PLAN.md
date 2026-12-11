@@ -27,6 +27,11 @@ Login / user accounts, CLI, router library, charts, UI component library, Docker
 - **PDF statement import:** upload a bank statement PDF, turn its transaction table into rows, then hand them to the existing CSV importer logic. Needs a PDF library (e.g. `pdfplumber`); every bank's layout differs, so it's too big for the buffer. Things seen in Jacqueline's bank PDF: two dates per row (booking + value date), expenses as negative amounts with a decimal comma (`-13,05`), descriptions spread over several lines with card numbers and reference numbers.
   **Conversion rule (Jacqueline decided):** minus in the PDF = expense → store as a positive amount (`-13,05` → `13.05`); plus = income or refund → leave it out. The CSV importer itself rejects negative amounts as a safety net.
 - **"Close to your limit" warning:** flag a category when spending reaches e.g. 90 % of its budget (in addition to the over-budget flag), shown e.g. in orange in the summary.
+- **Dark mode:** a dark version of the interface, switchable or following the system setting. The design system's colours are named by role (`paper`, `ink`, `night` …), so this is mostly a second set of colour values plus a switch.
+- **German version:** the interface is English for now, like the code, API and importer messages (Jacqueline decided, 2026-12-11). A German version needs all UI texts in one place (e.g. one file of texts per language), German category labels and a language switch; the database keeps the English category names.
+- **Insight panel:** the design system's dark `InsightCard` with one fact and one tip, e.g. "Your expenses rose by 3,7 % compared with October." Needs a month-to-month comparison, which the backend doesn't offer yet (new function in `reports.py`, or two `/summary` calls).
+- **"Last import" time:** the sidebar footer "Last import · 11.12.2026, 14:32". Needs the import time stored somewhere; the database has no such field yet.
+- **"Remaining" figure:** total budget minus total spent for the month, as a big figure on the summary screen. Can be worked out from `GET /summary/{month}`, but it's a new figure outside the 3 screens' spec.
 
 ---
 
@@ -107,9 +112,11 @@ GET             /categories
 
 ## Frontend screens (simple tabs, no routing)
 
-1. **Expenses** – table with edit/delete + "add expense" form
-2. **Import** – file upload -> "12 imported, 3 rejected" + list of rejected rows with reasons
-3. **Monthly summary** – month picker, totals per category, budget input per category, over-budget in red
+1. **Monthly summary** – month picker, totals per category, budget input per category, over-budget in red (opens first)
+2. **Expenses** – table with edit/delete + "add expense" form
+3. **Import** – file upload -> "12 imported, 3 rejected" + list of rejected rows with reasons
+
+Order changed on 2026-12-11 (Jacqueline decided): summary first, then expenses, then import.
 
 ---
 
