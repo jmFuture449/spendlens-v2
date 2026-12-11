@@ -1,0 +1,78 @@
+/* SpendLens design tokens, copied from the design system's tokens.json
+   (claude.ai artifact "SpendLens"). Change values there first, then here. */
+
+/* Fonts are self-hosted from frontend/public/fonts: no request to Google at runtime.
+   Both are variable fonts, so one file covers all weights we use. */
+@font-face {
+  font-family: 'Hanken Grotesk';
+  src: url('/fonts/hanken-grotesk-latin.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Newsreader';
+  src: url('/fonts/newsreader-latin.woff2') format('woff2');
+  font-weight: 300 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Colour */
+  --paper: #f1eee8;
+  --paper-raised: #f8f6f2;
+  --rule: #d3cdc3;
+  --rule-strong: #8e877c;
+  --ink: #141414;
+  --ink-muted: #57524b;
+  --night: #161616;
+  --night-raised: #232323;
+  --night-rule: #4a4743;
+  --on-night: #f1eee8;
+  --on-night-muted: #a6a097;
+  --accent: #2f5b3b;
+  --signal: #a3d65c;
+  --positive: #2d6a3e;
+  --negative: #b5381c;
+  --warning: #965700;
+  --cat-rent: #1f1f1f;
+  --cat-transport: #3e5d73;
+  --cat-groceries: #6e8f5e;
+  --cat-eating-out: #a07f43;
+  --cat-leisure: #8a5c7c;
+  --cat-health: #64889a;
+  --cat-other: #8a847a;
+
+  /* Type */
+  --font-sans: 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  /* Radius */
+  --radius-0: 0px;
+  --radius-1: 2px;
+  --radius-round: 999px;
+
+  /* Sizes */
+  --sidebar-width: 232px;
+  --content-max: 1200px;
+  --dash-width: 48px;
+  --dash-height: 3px;
+  --dot-size: 10px;
+  --bar-height: 6px;
+
+  /* Focus ring on paper: a paper gap, then a solid ink ring */
+  --focus-ring: 0 0 0 2px #f1eee8, 0 0 0 4px #141414;
+}
