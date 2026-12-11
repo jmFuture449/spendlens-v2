@@ -5,8 +5,28 @@ Phase checkboxes and the time log stay in `PLAN.md`; this file holds what the pl
 Every entry says where it comes from: a file, a test, or "Jacqueline decided".
 
 ## Where we are
-- **Current phase:** phase 5 (frontend). Design part done (Jacqueline's OK on 2026-12-11): 3 screens for desktop and phone plus 8 states in the "SpendLens screens" canvas, built from the SpendLens design system (both claude.ai artifacts). React build started on branch `phase-5-frontend`: step 1 of 4 (foundation: styles, helpers, app shell) done and checked in the browser; next the Summary screen. Phase 4 is merged into `main`. Time used so far: 9.5 of 24 h, of which 2.5 h for the design; 4.5 h of phase 5 left for React (`PLAN.md` time log).
+- **Current phase:** phase 5 (frontend). Design part done (Jacqueline's OK on 2026-12-11): 3 screens for desktop and phone plus 8 states in the "SpendLens screens" canvas, built from the SpendLens design system (both claude.ai artifacts). React build started on branch `phase-5-frontend`: all 4 steps done and checked in the browser (foundation; Summary; Expenses; Import, each with all their states). "Done when: everything can be demoed in the browser" looks met; waiting for Jacqueline's OK and the hours to log. Phase 4 is merged into `main`. Time used so far: 9.5 of 24 h, of which 2.5 h for the design; 4.5 h of phase 5 left for React (`PLAN.md` time log).
 - **Open questions:** none right now (the German label question is gone: the interface stays English, see Decisions).
+
+### Next session (Monday): pick up here
+Status on Friday 2026-12-11 evening: all 3 screens are built and tested by Claude; Jacqueline has not tested them yet. The React code is **not committed** (Summary, Expenses, Import, `PROGRESS.md`).
+
+1. **Commit Friday's work first** (if not done yet), so nothing gets lost: ask Claude for `/git-helper`.
+2. **Start the app.** Tell Claude "start the app with the test database". Claude starts a backend on port 8001 with a throwaway database (sample statement for November 2026 + budgets), so the real `backend/spendlens.db` stays untouched. That setup lives in Claude's temporary scratchpad and may be gone after the weekend; Claude can recreate it. Then open http://localhost:5173 (or `npm run frontend` in its own terminal).
+3. **Test, and note what you notice** (bugs, wording, things you like):
+   - Summary: go to November 2026 with ←; change a budget and leave the field; type "3x0" or "0" to see the messages; go to December to see the empty month (budgets carry over).
+   - Expenses: add one with mistakes (31.11.2026, no description, -5); add a correct one; edit a row (Edit → change → Save, Escape/Cancel); Delete → "Keep", then Delete → Delete.
+   - Import: drag files from `backend\tests\fixtures` onto the box: `mixed_demo.csv` (twice: second time shows skipped rows), `missing_header.csv`, `empty.csv`, `header_only.csv`.
+   - Phone layout: make the browser window narrower than 900 px (top bar, Menu, stacked lists, red confirm-delete button).
+   - Server not reachable: ask Claude to stop the test backend, then press "Try again" after it is started again.
+4. **Decide:** phase 5 OK? Then Claude logs the hours (React part not logged yet), marks phase 5 done in `PLAN.md`, and `/git-helper` helps with the merge into `main`.
+5. **Then phase 6** (buffer, README, presentation prep, 4 h).
+
+Things to remember:
+- Real database is still empty: with `npm run backend` every month shows the empty states. Don't import test files into it (no test data in the real DB).
+- One link between frontend and backend: the Import screen recognises skipped rows by the importer's wording (see Decisions, `importMessages.ts`).
+- Budgets can't be removed, only changed (no API for it); could become an "idea for later".
+- If the page in the browser goes blank after code changes, restart `npm run frontend` (Vite's cache got stuck twice on Friday).
 
 ## Decisions
 _Choices made along the way, and why. Newest at the bottom._
@@ -73,6 +93,14 @@ _Choices made along the way, and why. Newest at the bottom._
 | 2026-12-11 | Fonts (Hanken Grotesk, Newsreader) are self-hosted from `frontend/public/fonts`, not loaded from Google | No visitor data goes to Google (German court rulings on Google Fonts), works offline | Jacqueline decided |
 | 2026-12-11 | Design system components are rebuilt as small TypeScript components with the same names and CSS classes (`frontend/src/components/`), not loaded from the design system's `bundle.js` | The bundle is plain JavaScript for React 18 loaded from the page; the app is React 19 + TypeScript. Styles are copied 1:1 into `styles/components.css` | Claude proposed, `frontend/src/` |
 | 2026-12-11 | Frontend structure: `api.ts` (all backend calls, `OfflineError` when the server is unreachable), `format.ts` (cents and dates, both ways), `texts.ts` (all UI text, ready for German later), `styles/` (tokens, components, layout), `components/Shell.tsx` (sidebar, phone top bar and menu). Screen switching is a piece of state, no router | Keeps screens free of URLs and formatting rules | `frontend/src/` |
+| 2026-12-11 | Summary screen: opens on the current month; a budget is saved when the field is left (or Enter), Escape undoes typing; amounts like "12,50", "12.50", "1.234,56" are accepted; an empty field or 0 is refused once a budget exists, because the API can't remove a budget ("Enter an amount above 0"); expense counts in the figures come from `GET /expenses` filtered by month in the browser (the summary endpoint has no counts) | Matches the design; no API change needed | `frontend/src/screens/SummaryScreen.tsx`, `components/BudgetInput.tsx` |
+| 2026-12-11 | Between 901 and ~1440 px the three big figures shrink with the window (32–56 px), so "1.547,14 €" never overlaps the next figure | Found at 1024 px in the browser; the canvas was only drawn at 1440 px | `styles/screens.css` |
+| 2026-12-11 | Expenses screen: the form is checked in the browser first (`expenseDraft.ts`) with the friendly messages from the canvas; after adding, date and category stay (several expenses from one day), the rest is cleared; edit is in the row (one row at a time), delete asks in the row with focus on "Keep" (the safe choice); the list stays newest first after add/edit; a failed request because the server is gone shows the offline notice and keeps what was typed | Matches the designs "02 Expenses", "form errors + delete", "Server not reachable" | `frontend/src/screens/ExpensesScreen.tsx` |
+| 2026-12-11 | Expense table uses fixed column widths (16/31/18/15/20 %) so columns don't jump while a row is edited; in the table the delete question sits on its own line above Delete / Keep, because it didn't fit next to them at 1024 px | Found in the browser at 1024 px | `styles/screens.css` |
+| 2026-12-11 | Loading state for the expense list (not drawn on the canvas): status line "Loading expenses…" + grey rows, form dimmed until loaded, same style as the Summary loading state | Consistent with the approved Summary loading design | Claude, `ExpensesScreen.tsx` |
+| 2026-12-11 | Import screen sorts the backend's `errors` list by its wording (`frontend/src/importMessages.ts`): "Row N: skipped, already imported (…)" = skipped (shown neutral, reformatted to "01.11.2026 · 850,00 € · …"); a message without a row number or for row 1 = the whole file failed; everything else = rejected row. **Link to watch:** if `backend/app/importer.py` changes these words, `importMessages.ts` must change too. `PLAN.md` only promises `{imported, errors[]}`, so the API itself is unchanged | The skipped count was agreed in the design (neutral, not rejected); splitting it in the API would be a backend change outside the plan | `importer.py`, `importMessages.ts` |
+| 2026-12-11 | Import: the file is sent as soon as it is chosen (no extra Import button), as in the design; the result gets keyboard focus so it scrolls into view and screen readers read it; file and result sit side by side from about 1000 px (they wrapped at 1024 px) | Found in the browser at 1024 px | `ImportScreen.tsx`, `styles/screens.css` |
+| 2026-12-11 | Frontend testing with data uses a throwaway database: a scratchpad script runs the backend on port 8001 with the sample CSV `backend/tests/fixtures/statement_2026-11.csv` and the canvas budgets. The real `backend/spendlens.db` is not touched (it has no expenses or budgets yet) | Saving budgets writes data | Claude's setup, Jacqueline's rule "no test data in the real DB" |
 
 ## Gotchas
 _Things that went wrong once and shouldn't again._
@@ -114,3 +142,7 @@ _One line per session: what got done._
 | 2026-12-11 | Phase 5 design done (Jacqueline's OK), 2.5 h logged in `PLAN.md` |
 | 2026-12-11 | Phase 5 React step 1: foundation (tokens, component styles, `api.ts`, `format.ts`, `texts.ts`, app shell with phone menu). Checked offline notice, Try again, screen switching, phone menu (focus, Escape). Font files downloaded after Jacqueline's OK (see next line) |
 | 2026-12-11 | Downloaded the fonts (Jacqueline's OK): `frontend/public/fonts/hanken-grotesk-latin.woff2` (35 KB) and `newsreader-latin.woff2` (132 KB) from fonts.gstatic.com, plus their SIL Open Font License texts. Checked: both load from localhost, no request to Google |
+| 2026-12-11 | Phase 5 React step 2: Summary screen (month picker, 3 figures, budget table + phone list, saving budgets, loading/empty/offline states). Checked in the browser on a throwaway DB at 1024 px and phone width; figures match the canvas (1.547,14 €, 2 of 6, 8,99 €) |
+| 2026-12-11 | Phase 5 React step 3: Expenses screen (add form with checks, table + phone list, edit in row, delete with confirmation, loading/empty/offline). Checked in the browser on the throwaway DB at 1024 px and phone width |
+| 2026-12-11 | Phase 5 React step 4: Import screen (file picker with drag and drop, uploading, result with imported/rejected/skipped, file rejected, no rows, offline + Try again). Checked in the browser with the test CSVs `mixed_demo.csv` (twice), `missing_header.csv`, `empty.csv`, `header_only.csv` on the throwaway DB, at 1024 px and phone width |
+| 2026-12-11 | End of day: wrote the Monday checklist under "Where we are"; Jacqueline tests the screens on Monday |
