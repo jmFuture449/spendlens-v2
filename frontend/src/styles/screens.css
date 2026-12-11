@@ -1,0 +1,179 @@
+/* Styles shared by the screens, and the Summary screen. Values from the canvas designs. */
+
+/* A section that starts with a thin line above it */
+.ruled { margin: 0; padding-top: var(--space-5); border-top: 1px solid var(--rule); }
+
+.small-muted { margin: 0; font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.muted { color: var(--ink-muted); }
+.muted-normal { font-weight: 400; color: var(--ink-muted); }
+.inline-block { display: inline-block; }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.row-top { align-items: flex-start; }
+.section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-5); }
+
+/* Links that look like text links but switch screens (buttons, because there are no URLs) */
+.text-links { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); padding-top: var(--space-2); }
+.text-link {
+  padding: 0; border: 0; background: none; cursor: pointer;
+  font: 600 15px/22px var(--font-sans); color: var(--ink);
+  text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px;
+}
+.text-link:hover { text-decoration-thickness: 2px; }
+.text-link:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* Square 44 px buttons: month arrows */
+.square-button {
+  width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--rule-strong); border-radius: var(--radius-1);
+  background: none; color: var(--ink); font: 500 18px var(--font-sans); cursor: pointer;
+}
+.square-button:hover { border-color: var(--ink); }
+.square-button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+/* Loading placeholders: plain grey, no shimmer (decided 2026-12-11) */
+.placeholder { display: block; background: var(--rule); }
+.placeholder-value { margin: var(--space-4) 0 var(--space-3); }
+.loading-line { font-weight: 600; }
+
+/* ---------- Summary ---------- */
+.month-picker { display: flex; flex-direction: column; gap: var(--space-2); padding-top: var(--space-6); }
+.month-picker > div { display: flex; align-items: center; gap: var(--space-2); }
+.month-picker > div > span { min-width: 150px; text-align: center; font-size: 17px; line-height: 24px; font-weight: 600; }
+
+.empty-month { display: flex; flex-direction: column; gap: var(--space-3); max-width: 640px; }
+.empty-month p { margin: 0; color: var(--ink-muted); }
+
+.budgets { display: flex; flex-direction: column; gap: var(--space-4); }
+
+.track { position: relative; height: var(--bar-height); background: var(--rule); }
+.fill { position: absolute; inset: 0 auto 0 0; background: var(--ink); }
+.fill-over { background: var(--negative); }
+
+.amount { font-variant-numeric: tabular-nums; }
+.amount-over { font-weight: 600; color: var(--negative); }
+.status { font-size: 13px; line-height: 18px; white-space: nowrap; color: var(--ink-muted); }
+.status-over { font-weight: 600; color: var(--negative); }
+
+.budget-table { border-collapse: separate; border-spacing: 0; }
+.budget-table tbody th { text-align: left; font-size: 15px; line-height: 22px; font-weight: 400; color: var(--ink); border-top: 0; }
+.budget-table tbody th.row-muted { color: var(--ink-muted); }
+.budget-table tbody td.status-over { font-size: 15px; }
+.budget-table tfoot td { border-bottom: 0; border-top: 1px solid var(--ink); font-weight: 600; padding-top: var(--space-4); }
+
+.budget-field { display: inline-flex; flex-direction: column; align-items: flex-end; gap: var(--space-1); text-align: left; }
+.budget-field-row { display: flex; align-items: center; gap: var(--space-2); }
+.budget-input { width: 110px; text-align: right; font-variant-numeric: tabular-nums; }
+.budget-input-invalid { border-color: var(--negative); }
+
+.budget-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+.budget-list li { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4) 0; border-bottom: 1px solid var(--rule); }
+.budget-list .row-top > .amount { padding-top: 10px; }
+.budget-list .list-total { flex-direction: row; justify-content: space-between; font-weight: 600; border-top: 1px solid var(--ink); margin-top: -1px; border-bottom: 0; }
+
+/* Mid-size windows (laptops, tablets in landscape): the three big figures shrink with the window
+   instead of overlapping. 56 px from about 1440 px wide, never below 32 px. */
+@media (min-width: 901px) {
+  .sl-stat-value { font-size: clamp(32px, calc(4.2vw - 4px), 56px); line-height: 1.08; }
+}
+/* The eyebrow stays on one line; the rule after it gets shorter instead */
+.sl-header-eyebrow { white-space: nowrap; }
+
+/* ---------- Expenses ---------- */
+.strong { font-weight: 600; }
+.ruled-strong { margin: 0; padding-top: var(--space-5); border-top: 1px solid var(--ink); }
+
+/* Add form: fields side by side on desktop, full width on phones */
+.add-section { display: flex; flex-direction: column; gap: var(--space-5); }
+.add-section.is-disabled { opacity: 0.4; }
+.add-form { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4); }
+.add-form .sl-field { min-width: 0; }
+.f-date { flex: 0 1 200px; }
+.f-description { flex: 2 1 240px; }
+.f-category { flex: 1 1 180px; }
+.f-amount { flex: 0 1 200px; }
+.f-submit { flex: 0 0 auto; padding-top: 24px; }
+
+.empty-list { display: flex; flex-direction: column; gap: var(--space-3); max-width: 640px; }
+.empty-list p { margin: 0; color: var(--ink-muted); }
+
+.expense-section { display: flex; flex-direction: column; gap: var(--space-4); }
+.expense-section h2:focus { outline: none; }
+
+/* Table rows that are being edited or asked about */
+/* fixed layout: columns keep the widths from the header, also while a row is edited */
+.expense-table { border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.expense-table td { overflow-wrap: anywhere; }
+.expense-table .sl-actions .sl-btn + .sl-btn { margin-left: var(--space-4); }
+.expense-table tr.editing td, .expense-table tr.confirming td { background: var(--paper-raised); }
+.expense-table tr.editing td { vertical-align: top; }
+.expense-table tr.editing td.sl-actions { padding-top: 21px; }
+.cell-field { display: flex; flex-direction: column; gap: var(--space-1); text-align: left; }
+.cell-control { width: 100%; min-width: 0; padding-left: 6px; padding-right: 6px; font-size: 14px; }
+.cell-invalid { border-color: var(--negative); }
+.cell-field .sl-field-error { white-space: normal; }
+.expense-table tr.confirming td.sl-actions { white-space: normal; }
+.confirm-question { display: block; font-weight: 600; margin-bottom: var(--space-1); }
+
+/* Phone list */
+.expense-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+.expense-list > li { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) 0; border-bottom: 1px solid var(--rule); }
+.expense-list > li.editing, .expense-list > li.confirming { background: var(--paper-raised); padding-left: var(--space-3); padding-right: var(--space-3); }
+.expense-list > li.editing { gap: var(--space-3); }
+.expense-list .sl-field { min-width: 0; }
+.row-baseline { align-items: baseline; }
+.expense-description { font-weight: 500; min-width: 0; }
+.amount.strong { white-space: nowrap; }
+.expense-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.row-actions { display: flex; gap: var(--space-5); }
+.editing-label { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink-muted); }
+.two-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.button-row { display: flex; gap: var(--space-4); padding-top: var(--space-2); }
+.confirm-block { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-2); border-top: 1px solid var(--rule); }
+
+.loading-rows { border-top: 1px solid var(--rule); }
+.loading-row { padding: var(--space-4) var(--space-2); border-bottom: 1px solid var(--rule); }
+
+@media (max-width: 900px) {
+  .add-form > div { flex: 1 1 100%; }
+}
+
+/* ---------- Import ---------- */
+.negative { color: var(--negative); }
+.narrow { margin: 0; max-width: 60ch; }
+.tone-positive { color: var(--positive); }
+.tone-negative { color: var(--negative); }
+.tone-muted { color: var(--ink-muted); }
+
+.import-layout { display: flex; flex-wrap: wrap; gap: var(--space-7); align-items: flex-start; }
+.import-file { flex: 1 1 280px; max-width: 380px; display: flex; flex-direction: column; gap: var(--space-5); }
+.import-needs { display: flex; flex-direction: column; gap: var(--space-3); }
+.import-needs h3, .row-list-block h3 { margin: 0; font-size: 17px; line-height: 24px; font-weight: 600; }
+.import-needs p { margin: 0; }
+.import-needs ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: var(--space-2); color: var(--ink-muted); }
+.sl-drop input:focus-visible { outline: none; } /* the label shows the focus ring (:focus-within) */
+
+.import-result { flex: 999 1 340px; min-width: 0; display: flex; flex-direction: column; gap: var(--space-6); }
+.import-result-tight { gap: var(--space-4); }
+.import-result p { margin: 0; }
+.result-head { display: flex; flex-direction: column; gap: var(--space-2); }
+.boxed-line { padding: var(--space-4) 0 !important; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+
+.counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.count { border-left: 1px solid var(--rule); padding: 0 var(--space-5); display: flex; flex-direction: column; gap: var(--space-1); }
+.count-figure { font-family: var(--font-serif); font-size: 44px; line-height: 48px; font-weight: 300; }
+.count-label { font-weight: 600; }
+
+.row-list-block { display: flex; flex-direction: column; gap: var(--space-3); }
+.row-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.row-list li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--space-4); padding: var(--space-3) 0; border-bottom: 1px solid var(--rule); }
+.row-number { font-weight: 600; font-variant-numeric: tabular-nums; }
+.row-list-rejected .row-number { color: var(--negative); }
+.row-list-skipped { color: var(--ink-muted); }
+.button-row-wide { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+
+@media (max-width: 900px) {
+  .import-file { max-width: none; }
+  .count { padding: 0 var(--space-3); }
+  .count-figure { font-size: 34px; line-height: 38px; }
+}
+.import-result h2:focus { outline: none; }
