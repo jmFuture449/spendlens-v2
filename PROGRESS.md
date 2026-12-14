@@ -5,28 +5,11 @@ Phase checkboxes and the time log stay in `PLAN.md`; this file holds what the pl
 Every entry says where it comes from: a file, a test, or "Jacqueline decided".
 
 ## Where we are
-- **Current phase:** phase 5 (frontend). Design part done (Jacqueline's OK on 2026-12-11): 3 screens for desktop and phone plus 8 states in the "SpendLens screens" canvas, built from the SpendLens design system (both claude.ai artifacts). React build started on branch `phase-5-frontend`: all 4 steps done and checked in the browser (foundation; Summary; Expenses; Import, each with all their states). "Done when: everything can be demoed in the browser" looks met; waiting for Jacqueline's OK and the hours to log. Phase 4 is merged into `main`. Time used so far: 9.5 of 24 h, of which 2.5 h for the design; 4.5 h of phase 5 left for React (`PLAN.md` time log).
-- **Open questions:** none right now (the German label question is gone: the interface stays English, see Decisions).
+- **Current phase:** phase 5 (frontend) is **done** (Jacqueline's OK on 2026-12-14): 3 screens with all their states, built from the SpendLens design system, checked in the browser by Claude and by Jacqueline. Next: merge `phase-5-frontend` into `main`, then phase 6. Time used: 12.5 of 24 h (phase 5: 2.5 h design + 3 h React = 5.5 of 7 h); 11.5 h left, phase 6 has 4 h planned (`PLAN.md` time log).
+- **Open questions:** Playwright browser tests (about 5 tests of the main flows, ~1–1.5 h, at the start of phase 6)? Not in `PLAN.md` (tests are backend only), needs a new library and a ~150–200 MB browser download: waiting for Jacqueline's decision.
 
-### Next session (Monday): pick up here
-Status on Friday 2026-12-11 evening: all 3 screens are built and tested by Claude; Jacqueline has not tested them yet. The React code is **not committed** (Summary, Expenses, Import, `PROGRESS.md`).
-
-1. **Commit Friday's work first** (if not done yet), so nothing gets lost: ask Claude for `/git-helper`.
-2. **Start the app.** Tell Claude "start the app with the test database". Claude starts a backend on port 8001 with a throwaway database (sample statement for November 2026 + budgets), so the real `backend/spendlens.db` stays untouched. That setup lives in Claude's temporary scratchpad and may be gone after the weekend; Claude can recreate it. Then open http://localhost:5173 (or `npm run frontend` in its own terminal).
-3. **Test, and note what you notice** (bugs, wording, things you like):
-   - Summary: go to November 2026 with ←; change a budget and leave the field; type "3x0" or "0" to see the messages; go to December to see the empty month (budgets carry over).
-   - Expenses: add one with mistakes (31.11.2026, no description, -5); add a correct one; edit a row (Edit → change → Save, Escape/Cancel); Delete → "Keep", then Delete → Delete.
-   - Import: drag files from `backend\tests\fixtures` onto the box: `mixed_demo.csv` (twice: second time shows skipped rows), `missing_header.csv`, `empty.csv`, `header_only.csv`.
-   - Phone layout: make the browser window narrower than 900 px (top bar, Menu, stacked lists, red confirm-delete button).
-   - Server not reachable: ask Claude to stop the test backend, then press "Try again" after it is started again.
-4. **Decide:** phase 5 OK? Then Claude logs the hours (React part not logged yet), marks phase 5 done in `PLAN.md`, and `/git-helper` helps with the merge into `main`.
-5. **Then phase 6** (buffer, README, presentation prep, 4 h).
-
-Things to remember:
-- Real database is still empty: with `npm run backend` every month shows the empty states. Don't import test files into it (no test data in the real DB).
-- One link between frontend and backend: the Import screen recognises skipped rows by the importer's wording (see Decisions, `importMessages.ts`).
-- Budgets can't be removed, only changed (no API for it); could become an "idea for later".
-- If the page in the browser goes blank after code changes, restart `npm run frontend` (Vite's cache got stuck twice on Friday).
+### How to test the app without touching the real database
+Ask Claude to "start the app with the test database": Claude starts a backend on port 8001 with a throwaway database (`test_spendlens.db` in Claude's scratchpad, outside the project; November sample statement + budgets). Restarting it resets that data. Don't run `npm run backend` at the same time (same port). The real `backend/spendlens.db` stays empty; `*.db` is in `.gitignore`.
 
 ## Decisions
 _Choices made along the way, and why. Newest at the bottom._
@@ -158,3 +141,4 @@ _One line per session: what got done._
 | 2026-12-14 | Import result heading now states the outcome, plus a short fade-in; checked all 4 outcomes in the browser |
 | 2026-12-14 | Big figures all regular in the app, the design system and the screens canvas |
 | 2026-12-14 | Import screen now shows the offline notice when it opens; checked with the test backend stopped (notice, dimmed box, Try again while off) and started again (Try again brings the box back) |
+| 2026-12-14 | Phase 5 done (Jacqueline's OK); logged 3 h for the React build in `PLAN.md`; discussed Playwright tests for phase 6 |
