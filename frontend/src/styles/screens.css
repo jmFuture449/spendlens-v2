@@ -87,6 +87,8 @@
 /* Add form: fields side by side on desktop, full width on phones */
 .add-section { display: flex; flex-direction: column; gap: var(--space-5); }
 .add-section.is-disabled { opacity: 0.4; }
+/* Import: the drop box while the server can't be reached (same dimming as the add form) */
+.sl-drop.is-disabled { opacity: 0.4; cursor: not-allowed; }
 .add-form { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4); }
 .add-form .sl-field { min-width: 0; }
 .f-date { flex: 0 1 200px; }

@@ -18,15 +18,39 @@ type State =
 
 export function ImportScreen({ onNavigate }: { onNavigate: (screen: ScreenId) => void }) {
   const [state, setState] = useState<State>({ step: 'waiting' })
+  // Is the server there? Checked when the screen opens, like Summary and Expenses do by loading data,
+  // so nobody picks a file first and only then learns that it can't work.
+  const [server, setServer] = useState<'checking' | 'ok' | 'offline'>('checking')
   const inputRef = useRef<HTMLInputElement>(null)
+
+  /** Ask the server for something tiny (the category list) just to see whether it answers */
+  const checkServer = () =>
+    api.categories().then(
+      () => setServer('ok'),
+      (error) => setServer(error instanceof OfflineError ? 'offline' : 'ok'), // other errors show up at upload
+    )
+
+  useEffect(() => {
+    let cancelled = false
+    api.categories().then(
+      () => !cancelled && setServer('ok'),
+      (error) => !cancelled && setServer(error instanceof OfflineError ? 'offline' : 'ok'),
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   async function upload(file: File) {
     setState({ step: 'uploading', file })
     try {
       const result = await api.importCsv(file)
       setState({ step: 'done', file, result })
+      setServer('ok')
     } catch (error) {
-      setState({ step: error instanceof OfflineError ? 'offline' : 'error', file })
+      const offline = error instanceof OfflineError
+      setState({ step: offline ? 'offline' : 'error', file })
+      setServer(offline ? 'offline' : 'ok')
     }
   }
 
@@ -48,12 +72,15 @@ export function ImportScreen({ onNavigate }: { onNavigate: (screen: ScreenId) =>
   return (
     <>
       <PageHeader title={texts.screens.import.title} />
-      {state.step === 'offline' && <OfflineNotice onRetry={() => upload(state.file)} />}
+      {/* Try again re-sends the file if an upload failed, otherwise it just checks the server again */}
+      {(state.step === 'offline' || server === 'offline') && (
+        <OfflineNotice onRetry={() => (state.step === 'offline' ? upload(state.file) : checkServer())} />
+      )}
 
       <div className="ruled import-layout">
         <section className="import-file" aria-labelledby="file-h">
           <h2 id="file-h">{t.chooseTitle}</h2>
-          <FileDrop inputRef={inputRef} fileName={fileName} disabled={state.step === 'uploading'} onFile={upload} />
+          <FileDrop inputRef={inputRef} fileName={fileName} disabled={state.step === 'uploading' || server === 'offline'} dimmed={server === 'offline'} onFile={upload} />
           <div className="import-needs">
             <h3>{t.needsTitle}</h3>
             <p><code>{t.header}</code></p>
@@ -96,6 +123,7 @@ function FileDrop(props: {
   inputRef: RefObject<HTMLInputElement | null>
   fileName?: string
   disabled: boolean
+  dimmed: boolean
   onFile: (file: File) => void
 }) {
   const [active, setActive] = useState(false)
@@ -104,7 +132,8 @@ function FileDrop(props: {
   }
   return (
     <label
-      className={active ? 'sl-drop sl-drop-active' : 'sl-drop'}
+      className={['sl-drop', active && 'sl-drop-active', props.dimmed && 'is-disabled'].filter(Boolean).join(' ')}
+      aria-disabled={props.disabled || undefined}
       onDragOver={(e: DragEvent) => {
         e.preventDefault()
         setActive(true)
