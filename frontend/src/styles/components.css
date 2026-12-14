@@ -54,8 +54,7 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
 .sl-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .sl-stat { border-left: 1px solid var(--rule); padding: var(--space-2) var(--space-5) var(--space-2) var(--space-5); }
 .sl-stat-label { font-size: 17px; line-height: 24px; color: var(--ink); }
-.sl-stat-value { font-family: var(--font-serif); font-size: 56px; line-height: 60px; font-weight: 300; margin: var(--space-4) 0 var(--space-3); font-variant-numeric: lining-nums; white-space: nowrap; }
-.sl-stat-strong .sl-stat-value { font-weight: 500; }
+.sl-stat-value { font-family: var(--font-serif); font-size: 56px; line-height: 60px; font-weight: 400; margin: var(--space-4) 0 var(--space-3); font-variant-numeric: lining-nums; white-space: nowrap; }
 .sl-stat-note { font-size: 15px; line-height: 22px; color: var(--ink-muted); }
 .sl-stat-note b { font-weight: 600; }
 .sl-tone-positive { color: var(--positive); }
@@ -94,7 +93,7 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
 /* ImportResult */
 .sl-result-counts { display: grid; grid-template-columns: repeat(2, minmax(0, 200px)); }
 .sl-result-count { border-left: 1px solid var(--rule); padding: 0 var(--space-5); }
-.sl-result-count b { display: block; font-family: var(--font-serif); font-size: 44px; line-height: 48px; font-weight: 300; }
+.sl-result-count b { display: block; font-family: var(--font-serif); font-size: 44px; line-height: 48px; font-weight: 400; }
 .sl-result-list { list-style: none; margin: var(--space-5) 0 0; padding: 0; border-top: 1px solid var(--rule); }
 .sl-result-list li { display: grid; grid-template-columns: 72px 1fr; gap: var(--space-4); padding: var(--space-3) 0; border-bottom: 1px solid var(--rule); }
 .sl-result-row { color: var(--negative); font-weight: 600; font-variant-numeric: tabular-nums; }

@@ -116,7 +116,7 @@ function ReadySummary({
       ) : (
         <div className="ruled">
           <div className="sl-stats">
-            <Stat strong label={t.spentIn(monthName)} value={formatEuro(summary.total_cents)} note={t.expenses(inMonth.length)} />
+            <Stat label={t.spentIn(monthName)} value={formatEuro(summary.total_cents)} note={t.expenses(inMonth.length)} />
             <Stat
               label={t.overBudget}
               value={withBudget.length ? t.overOf(over.length, withBudget.length) : '—'}
@@ -140,9 +140,9 @@ function ReadySummary({
   )
 }
 
-function Stat(props: { label: string; value: string; note: string; strong?: boolean; tone?: 'positive' | 'negative' }) {
+function Stat(props: { label: string; value: string; note: string; tone?: 'positive' | 'negative' }) {
   return (
-    <div className={props.strong ? 'sl-stat sl-stat-strong' : 'sl-stat'}>
+    <div className="sl-stat">
       <div className="sl-stat-label">{props.label}</div>
       <div className="sl-stat-value">{props.value}</div>
       <div className={props.tone ? `sl-stat-note sl-tone-${props.tone}` : 'sl-stat-note'}>{props.note}</div>

@@ -162,7 +162,7 @@
 
 .counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .count { border-left: 1px solid var(--rule); padding: 0 var(--space-5); display: flex; flex-direction: column; gap: var(--space-1); }
-.count-figure { font-family: var(--font-serif); font-size: 44px; line-height: 48px; font-weight: 300; }
+.count-figure { font-family: var(--font-serif); font-size: 44px; line-height: 48px; font-weight: 400; }
 .count-label { font-weight: 600; }
 
 .row-list-block { display: flex; flex-direction: column; gap: var(--space-3); }
