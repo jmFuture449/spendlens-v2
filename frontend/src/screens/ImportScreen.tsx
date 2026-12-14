@@ -162,7 +162,7 @@ function Result(props: {
   // The whole file was refused (empty, no header, not a CSV)
   if (sorted.fileProblem && imported === 0) {
     return (
-      <section className="import-result import-result-tight" role="alert" aria-labelledby="res-h">
+      <section className="import-result import-result-tight appear" role="alert" aria-labelledby="res-h">
         <div className="result-head">
           <h2 id="res-h" tabIndex={-1} className="negative">{t.failedTitle}</h2>
           <p className="small-muted">{t.nothingSaved(props.name)}</p>
@@ -186,7 +186,7 @@ function Result(props: {
   // Only the header line, no rows: nothing is wrong, so this is shown neutral, not red
   if (imported === 0 && errors.length === 0) {
     return (
-      <section className="import-result import-result-tight" role="status" aria-labelledby="res-h">
+      <section className="import-result import-result-tight appear" role="status" aria-labelledby="res-h">
         <div className="result-head">
           <h2 id="res-h" tabIndex={-1}>{t.noRowsTitle}</h2>
           <p className="small-muted">{t.nothingSaved(props.name)}</p>
@@ -200,9 +200,9 @@ function Result(props: {
 
   const rowsRead = imported + sorted.rejected.length + sorted.skipped.length
   return (
-    <section className="import-result" aria-labelledby="res-h">
+    <section className="import-result appear" aria-labelledby="res-h">
       <div className="result-head">
-        <h2 id="res-h" tabIndex={-1}>{t.resultTitle}</h2>
+        <h2 id="res-h" tabIndex={-1}>{t.outcome(imported, sorted.rejected.length, sorted.skipped.length)}</h2>
         <p className="small-muted" role="status">{t.rowsRead(props.name, rowsRead)}</p>
       </div>
 

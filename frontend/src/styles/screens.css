@@ -179,3 +179,9 @@
   .count-figure { font-size: 34px; line-height: 38px; }
 }
 .import-result h2:focus { outline: none; }
+
+/* A finished import fades in briefly, so the eye notices that the result changed
+   (imports are often so fast that it is easy to miss). Skipped for people who turned off motion. */
+.appear { animation: appear 250ms ease-out; }
+@keyframes appear { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .appear { animation: none; } }

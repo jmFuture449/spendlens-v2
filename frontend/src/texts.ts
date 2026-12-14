@@ -116,6 +116,16 @@ export const texts = {
     ],
     header: 'date,amount,description,category',
     resultTitle: 'Result',
+    // The heading of a finished import says what happened, so a fast import is still noticed
+    outcome: (imported: number, rejected: number, skipped: number) => {
+      const expenses = (n: number) => (n === 1 ? '1 expense' : `${n} expenses`)
+      const rows = (n: number) => (n === 1 ? '1 row needs' : `${n} rows need`)
+      if (imported > 0 && rejected > 0) return `${imported} imported, ${rows(rejected)} fixing.`
+      if (imported > 0) return `${expenses(imported)} imported.`
+      if (rejected > 0) return `Nothing imported, ${rows(rejected)} fixing.`
+      if (skipped > 0) return 'Nothing new: all rows were imported before.'
+      return 'Nothing imported.'
+    },
     waiting: 'Choose a CSV file. The result shows here: what was saved, and which rows need fixing.',
     importing: (name: string) => `Importing ${name}…`,
     rowsRead: (name: string, n: number) => `${name} · ${n === 1 ? '1 row' : `${n} rows`} read`,
