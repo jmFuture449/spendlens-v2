@@ -40,6 +40,12 @@ export function BudgetInput({ month, line, labelled, onState, onSaved }: Props) 
     if (cents === null) return report('error', t.budgetInvalid)
     if (cents === 0) return report('error', t.budgetZero)
 
+    // Always show the amount the way it is stored: "70" becomes "70,00".
+    // (Needed when the amount equals the stored one, e.g. after fixing an error:
+    // then the screen has nothing new to reload, so the field must tidy itself.)
+    setValue(centsToInput(cents))
+    if (cents === line.limit_cents) return report('idle') // same as before: nothing to save
+
     report('saving')
     try {
       await api.setBudget(month, line.category_id!, cents)

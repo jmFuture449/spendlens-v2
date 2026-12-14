@@ -70,10 +70,12 @@
 .budget-list .row-top > .amount { padding-top: 10px; }
 .budget-list .list-total { flex-direction: row; justify-content: space-between; font-weight: 600; border-top: 1px solid var(--ink); margin-top: -1px; border-bottom: 0; }
 
-/* Mid-size windows (laptops, tablets in landscape): the three big figures shrink with the window
-   instead of overlapping. 56 px from about 1440 px wide, never below 32 px. */
+/* Mid-size windows (laptops, tablets in landscape): the three big figures shrink with the room
+   each column really has: (window - sidebar 232 - page padding 96) / 3 - column padding 48.
+   Sized so even "12.345,67 €" (about 5.6 times the font size wide) fits.
+   56 px from about 1440 px wide, never below 26 px. */
 @media (min-width: 901px) {
-  .sl-stat-value { font-size: clamp(32px, calc(4.2vw - 4px), 56px); line-height: 1.08; }
+  .sl-stat-value { font-size: clamp(26px, calc((100vw - 328px) / 16.8 - 8.6px), 56px); line-height: 1.08; }
 }
 /* The eyebrow stays on one line; the rule after it gets shorter instead */
 .sl-header-eyebrow { white-space: nowrap; }
