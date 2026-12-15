@@ -44,12 +44,6 @@ def get_conn() -> Iterator[sqlite3.Connection]:
         conn.close()
 
 
-@app.get("/hello")
-def hello() -> dict[str, str]:
-    """Phase 1 check: proves the frontend can reach the backend."""
-    return {"message": "Hello from SpendLens!"}
-
-
 @app.get("/categories")
 def get_categories(conn: sqlite3.Connection = Depends(get_conn)) -> list[Category]:
     return db.list_categories(conn)
