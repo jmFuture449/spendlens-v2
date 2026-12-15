@@ -23,7 +23,7 @@ Expense and budget management app for the AI Engineering training final project.
 ### Out of scope
 Login / user accounts, CLI, router library, charts, UI component library, Docker, deployment, n8n workflow.
 
-### Ideas for later (not part of the 24 h)
+### Ideas for later (phase 7 picks from these; the rest stay outside the 24 h)
 - **PDF statement import:** upload a bank statement PDF, turn its transaction table into rows, then hand them to the existing CSV importer logic. Needs a PDF library (e.g. `pdfplumber`); every bank's layout differs, so it's too big for the buffer. Things seen in Jacqueline's bank PDF: two dates per row (booking + value date), expenses as negative amounts with a decimal comma (`-13,05`), descriptions spread over several lines with card numbers and reference numbers.
   **Conversion rule (Jacqueline decided):** minus in the PDF = expense → store as a positive amount (`-13,05` → `13.05`); plus = income or refund → leave it out. The CSV importer itself rejects negative amounts as a safety net.
 - **"Close to your limit" warning:** flag a category when spending reaches e.g. 90 % of its budget (in addition to the over-budget flag), shown e.g. in orange in the summary. Colour plan (Jacqueline decided, 2026-12-14): only two warning colours, orange/amber for "close" and red for "over"; bars that are fine stay black (no green), so colour only marks problems. The Status column keeps saying it in words, so colour is never the only signal.
@@ -114,9 +114,16 @@ The budget path takes the category's id, not its name (Jacqueline decided, 2026-
 | 4 | Backend: monthly summary + budgets + alerts | 2 | `GET /summary/2026-11` returns totals and over-budget flags | ☑ |
 | 5 | Frontend: 3 screens | 7 | Everything can be demoed in the browser | ☑ |
 | 6 | Buffer, README, presentation prep; Playwright browser tests (~1.5 h, added 2026-12-14) | 4 | `npm run e2e` passes; README explains setup and use | ☐ |
-|   | **Total** | **24** | | |
+| 7 | Extra features (added 2026-12-15, chosen later from "Ideas for later" or the stretch goal) | ≤ 7.5 | The chosen features work in the browser, have tests, `npm test` and `npm run e2e` pass, README updated | ☐ |
+|   | **Total** | **24** | Phase 7 only uses time saved in phases 1–5 | |
 
 **Finish and test the backend (phases 2–4) before writing any React.**
+
+### Phase 7: extra features
+Added 2026-12-15 (Jacqueline decided). Phases 1–5 took 12.5 of the planned 20 h, so phase 7 uses that saved time, not extra hours: **24 h stays the limit**. Its budget is whatever phase 6 leaves over, at most 7.5 h (24 − 12.5 used − 4 for phase 6). If phase 6 needs more time, phase 7 gets less.
+
+- **Runs alongside phase 6** on its own branch `phase-7-extras`, made from `phase-6-readme`, while phase 6 waits for answers from Jacqueline's tutor. Phase 6 still gets finished and merged into `main` first.
+- **Chosen features:** not decided yet. Picked from "Ideas for later" (or the AI categorization stretch goal). Each one is added to this list when chosen, with its own "done when".
 
 ---
 
