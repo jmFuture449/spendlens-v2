@@ -39,7 +39,8 @@ The full commands behind these live in the root `package.json` "scripts" section
 - For the CSV importer, write the edge-case tests before the implementation.
 - After each change, explain what the new code does in beginner-friendly terms.
 - Wait for my OK before moving on to the next phase.
-- Never commit without asking me.
+- Commits: Claude commits by itself (since 2026-12-15), following the `/git-helper` rules (small commits that each do one thing, Conventional Commits messages, `git add <file>` instead of `git add .`, never `*.db`, `.env` or real bank data). After each commit, tell me briefly: the hash and the message.
+- Ask me first before anything else that changes git: creating or switching branches, merging, pushing, rebasing, resetting, deleting.
 - Update `PROGRESS.md` at the end of each phase (before asking for my OK) and when we make a decision.
 - When a decision changes or clarifies something in `PLAN.md` (an API path, a screen, the scope), update `PLAN.md` in the same step, not only `PROGRESS.md`.
 - At the end of each phase, before asking for my OK: run the `/consistency-check` skill (documents against code, leftover temporary code) and report what it finds.
