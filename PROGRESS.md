@@ -5,7 +5,7 @@ Phase checkboxes and the time log stay in `PLAN.md`; this file holds what the pl
 Every entry says where it comes from: a file, a test, or "Jacqueline decided".
 
 ## Where we are
-- **Current phase:** phase 6 (buffer, README, presentation) on branch `phase-6-readme`, started with Playwright browser tests. Phase 5 (frontend) is **done** (Jacqueline's OK on 2026-12-14): 3 screens with all their states, built from the SpendLens design system, checked in the browser by Claude and by Jacqueline. Merged into `main`. Time used: 12.5 of 24 h (phase 5: 2.5 h design + 3 h React = 5.5 of 7 h); 11.5 h left, phase 6 has 4 h planned (`PLAN.md` time log).
+- **Current phase:** phase 6 (buffer, README, presentation) on branch `phase-6-readme`. Done: Playwright browser tests (6 tests, `npm run e2e`), README, PLAN.md matched to the code, unused `/hello` removed, `/consistency-check` skill. Still open: presentation prep, then logging the phase 6 hours. Phase 5 (frontend) is **done** (Jacqueline's OK on 2026-12-14): 3 screens with all their states, built from the SpendLens design system, checked in the browser by Claude and by Jacqueline. Merged into `main`. Time used: 12.5 of 24 h (phase 5: 2.5 h design + 3 h React = 5.5 of 7 h); 11.5 h left, phase 6 has 4 h planned (`PLAN.md` time log).
 - **Open questions:** none right now.
 
 ### How to test the app without touching the real database
@@ -161,3 +161,4 @@ _One line per session: what got done._
 | 2026-12-15 | PLAN.md API list corrected: budget path is `/budgets/{month}/{category_id}`, matching the 2026-12-11 decision and the code. Found: the phase 1 `GET /hello` check endpoint is still in `backend/app/main.py`, unused |
 | 2026-12-15 | Removed the unused phase 1 `GET /hello` endpoint from `backend/app/main.py` (Jacqueline decided); 125 backend and 6 browser tests still pass |
 | 2026-12-15 | Talked about why the two mishaps slipped through; added three working rules to `CLAUDE.md` and `npm run e2e` to its command list |
+| 2026-12-15 | New `/consistency-check` skill (`.claude/skills/consistency-check/SKILL.md`): API, leftover code, commands, phase status; `CLAUDE.md` end-of-phase rule now points to it. Trial run: all four checks match, except "Where we are" still described phase 6 as just started (fixed) |

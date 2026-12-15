@@ -42,7 +42,7 @@ The full commands behind these live in the root `package.json` "scripts" section
 - Never commit without asking me.
 - Update `PROGRESS.md` at the end of each phase (before asking for my OK) and when we make a decision.
 - When a decision changes or clarifies something in `PLAN.md` (an API path, a screen, the scope), update `PLAN.md` in the same step, not only `PROGRESS.md`.
-- At the end of each phase, before asking for my OK: compare the API list in `PLAN.md` with the routes in `backend/app/main.py`, and look for leftover temporary code. Report what you find.
+- At the end of each phase, before asking for my OK: run the `/consistency-check` skill (documents against code, leftover temporary code) and report what it finds.
 - End every reply with a summary: a horizontal rule (`---`), then one quote block (`> **Summary:** …`) of 1–2 short sentences saying what you did (or the key answer) and what's next or waiting on me.
 
 ## Project notes rules
