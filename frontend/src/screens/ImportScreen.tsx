@@ -227,11 +227,11 @@ function Result(props: {
     )
   }
 
-  const rowsRead = imported + sorted.rejected.length + sorted.skipped.length
+  const rowsRead = imported + sorted.rejected.length + sorted.skipped.length + sorted.income.length
   return (
     <section className="import-result appear" aria-labelledby="res-h">
       <div className="result-head">
-        <h2 id="res-h" tabIndex={-1}>{t.outcome(imported, sorted.rejected.length, sorted.skipped.length)}</h2>
+        <h2 id="res-h" tabIndex={-1}>{t.outcome(imported, sorted.rejected.length, sorted.skipped.length, sorted.income.length)}</h2>
         <p className="small-muted" role="status">{t.rowsRead(props.name, rowsRead)}</p>
       </div>
 
@@ -239,10 +239,13 @@ function Result(props: {
         <Count value={imported} label={t.imported} tone={imported ? 'positive' : 'muted'} />
         <Count value={sorted.rejected.length} label={t.rejected} tone={sorted.rejected.length ? 'negative' : 'muted'} />
         <Count value={sorted.skipped.length} label={t.skipped} tone="muted" />
+        {/* only ING files have income rows, so our own format keeps its three counts */}
+        {sorted.income.length > 0 && <Count value={sorted.income.length} label={t.income} tone="muted" />}
       </div>
 
       {sorted.rejected.length > 0 && <RowList title={t.rejectedTitle} rows={sorted.rejected} kind="rejected" />}
       {sorted.skipped.length > 0 && <RowList title={t.skippedTitle} rows={sorted.skipped} kind="skipped" />}
+      {sorted.income.length > 0 && <RowList title={t.incomeTitle} rows={sorted.income} kind="income" />}
 
       {sorted.rejected.length > 0 && <p className="muted narrow">{t.fixHint}</p>}
       <div className="button-row-wide">
@@ -262,7 +265,7 @@ function Count({ value, label, tone }: { value: number; label: string; tone: 'po
   )
 }
 
-function RowList({ title, rows, kind }: { title: string; rows: RowMessage[]; kind: 'rejected' | 'skipped' }) {
+function RowList({ title, rows, kind }: { title: string; rows: RowMessage[]; kind: 'rejected' | 'skipped' | 'income' }) {
   return (
     <div className="row-list-block">
       <h3>{title}</h3>

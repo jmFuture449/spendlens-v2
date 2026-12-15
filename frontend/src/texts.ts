@@ -105,7 +105,7 @@ export const texts = {
   import: {
     chooseTitle: 'Choose a file',
     dropTitle: 'Drop a CSV file here, or choose one',
-    dropHint: 'Columns: date, amount, description, category. Separated by , or ;',
+    dropHint: 'Our CSV format (date, amount, description, category) or an ING export as it is',
     selected: (name: string) => `Selected: ${name}`,
     needsTitle: 'What the file needs',
     needs: [
@@ -113,17 +113,19 @@ export const texts = {
       ['Amounts as ', '12,50', ' or ', '12.50', ', without a minus sign'],
       ['Category is optional. Empty rows show as Uncategorized.'],
       ['Rows you imported before are skipped, so a file can be imported again safely.'],
+      ['An ING export can be uploaded as it is: minus amounts become expenses, income is skipped, and the account details at the top are not saved.'],
     ],
     header: 'date,amount,description,category',
     resultTitle: 'Result',
     // The heading of a finished import says what happened, so a fast import is still noticed
-    outcome: (imported: number, rejected: number, skipped: number) => {
+    outcome: (imported: number, rejected: number, skipped: number, income: number) => {
       const expenses = (n: number) => (n === 1 ? '1 expense' : `${n} expenses`)
       const rows = (n: number) => (n === 1 ? '1 row needs' : `${n} rows need`)
       if (imported > 0 && rejected > 0) return `${imported} imported, ${rows(rejected)} fixing.`
       if (imported > 0) return `${expenses(imported)} imported.`
       if (rejected > 0) return `Nothing imported, ${rows(rejected)} fixing.`
       if (skipped > 0) return 'Nothing new: all rows were imported before.'
+      if (income > 0) return 'Nothing imported: the file only has income, no expenses.'
       return 'Nothing imported.'
     },
     waiting: 'Choose a CSV file. The result shows here: what was saved, and which rows need fixing.',
@@ -134,6 +136,8 @@ export const texts = {
     skipped: 'skipped, already imported',
     rejectedTitle: 'Rejected rows: nothing was saved for these',
     skippedTitle: 'Skipped rows: already in SpendLens',
+    income: 'skipped, income',
+    incomeTitle: 'Skipped rows: income and refunds (SpendLens tracks expenses only)',
     row: (n: string) => `Row ${n}`,
     fixHint: 'Fix the rejected rows in the file and import it again. The rows saved now will be recognised and skipped.',
     seeExpenses: 'See expenses →',
@@ -141,7 +145,7 @@ export const texts = {
     failedTitle: "This file couldn't be imported.",
     nothingSaved: (name: string) => `${name} · nothing was saved`,
     headerProblem: 'The first line must be the header: ',
-    headerHelp: 'Add the header line at the top of the file and choose it again.',
+    headerHelp: 'Add the header line at the top of the file and choose it again. An ING export works as it is, without changes.',
     otherHelp: 'Check the file, then choose it again.',
     chooseAnother: 'Choose another file',
     noRowsTitle: 'This file has no expenses in it.',

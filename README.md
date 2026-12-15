@@ -10,7 +10,7 @@ SpendLens has three screens:
 
 1. **Summary:** pick a month and see the total spent, how many budgets you went over, and spending without a category. For each category: what you spent, your budget (type it straight into the table) and how much is left or over.
 2. **Expenses:** add, edit and delete expenses. Mistakes (a date that doesn't exist, a missing description, a negative amount) are explained next to the field.
-3. **Import:** drop in a CSV file. Good rows are imported; broken rows are listed with the row number and what's wrong, so one bad line never stops the whole file. Rows imported before are skipped, so importing the same file twice doesn't double your expenses.
+3. **Import:** drop in a CSV file, in SpendLens's own format or an ING bank export as it is. Good rows are imported; broken rows are listed with the row number and what's wrong, so one bad line never stops the whole file. Rows imported before are skipped, so importing the same file twice doesn't double your expenses.
 
 Your data stays on your computer, in a single SQLite file (`backend/spendlens.db`). There are no accounts and nothing is sent anywhere.
 
@@ -81,7 +81,11 @@ To see how the importer handles mistakes, import `mixed_demo.csv` from the same 
 
 All files in `backend/tests/fixtures` are made up: no real names, accounts or IBANs.
 
-## The CSV format
+## The CSV formats
+
+SpendLens reads two formats and tells them apart by itself: its own simple format, and the CSV that ING online banking exports.
+
+### SpendLens format
 
 The first line names the columns:
 
@@ -97,11 +101,22 @@ date,amount,description,category
 
 The importer also understands `;` as separator, files saved by Excel (UTF-8 with BOM) and older German bank exports (Windows-1252), and it ignores extra columns. The full list of tested cases is in [backend/tests/fixtures/README.md](backend/tests/fixtures/README.md).
 
+### ING bank export
+
+In ING online banking, open the account's transactions (Umsatzanzeige), pick the period and click **Exportieren** at the bottom. Upload the file as it is, without editing it.
+
+- The account information at the top of the file (IBAN, names, balance) is skipped and never saved.
+- From each row SpendLens keeps only the date (`Buchung`), the payee (`Auftraggeber/Empfänger`, or `Buchungstext` if there is no payee) and the amount (`Betrag`). The purpose text and reference are ignored.
+- Minus amounts are expenses and are saved as positive amounts. Income and refunds (no minus) are skipped and listed separately, not as errors.
+- Imported rows have no category yet ("Uncategorized").
+- Both export variants work, with or without the balance column. **Tip:** tick the option to leave out the balance when exporting: less personal data in the file, same result.
+- Error messages count real file lines, so "Row 15" is line 15 in a text editor.
+
 ## Tests
 
 Run these from the project folder.
 
-**Backend tests** (125 tests with pytest, mostly the CSV importer's edge cases):
+**Backend tests** (139 tests with pytest, mostly the CSV importer's edge cases, ING exports included):
 
 ```cmd
 npm test
@@ -143,7 +158,7 @@ spendlens-v2/
       main.py       # the API routes (no calculations here)
       db.py         # database tables and queries
       models.py     # the shape of an expense, with validation
-      importer.py   # reads CSV files: valid rows plus a list of row errors
+      importer.py   # reads CSV files (own format or ING export): valid rows plus a list of row errors
       reports.py    # monthly summary and over-budget checks
     tests/          # pytest tests, test CSV files, the browser-test backend
   frontend/
@@ -163,7 +178,7 @@ spendlens-v2/
 |---|---|---|
 | GET, POST | `/expenses` | List all expenses, add one |
 | PUT, DELETE | `/expenses/{id}` | Change or delete one expense |
-| POST | `/import` | Upload a CSV file; returns how many rows were imported, plus a message for each rejected or skipped row |
+| POST | `/import` | Upload a CSV file (own format or ING export); returns how many rows were imported, plus a message for each rejected or skipped row |
 | GET | `/summary/{month}` | Totals per category and over-budget flags, e.g. `/summary/2026-11` |
 | PUT | `/budgets/{month}/{category_id}` | Set a category's budget for a month, e.g. `/budgets/2026-11/1` |
 | GET | `/categories` | The seven categories |

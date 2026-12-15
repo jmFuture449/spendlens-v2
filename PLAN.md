@@ -140,7 +140,7 @@ Added 2026-12-15 (Jacqueline decided). Phases 1–5 took 12.5 of the planned 20 
      - **Documentation:** the README and the Import screen both say which two formats work.
      - **Plus amounts** (income, refunds) in ING files are skipped and shown as a neutral count, like "already imported", not as errors: SpendLens only tracks expenses.
      - Test files use made-up names and IBANs only.
-     *Done when:* an ING export imports without editing, account information is not stored, our own format still imports as before, the edge-case tests pass, README and Import screen name both formats.
+     *Done when:* an ING export imports without editing, account information is not stored, our own format still imports as before, the edge-case tests pass, README and Import screen name both formats. **Status:** built 2026-12-15, all of this met; waiting for Jacqueline's check with her real export.
   2. **AI categorization** (Jacqueline decided, 2026-12-15; the training's "advanced feature" option "automatic categorization of new expenses using an AI API"): uncategorized expenses get a category from the existing list, suggested by an AI API. Rules in "Stretch: AI categorization" below. Sends the payee and amount, never the full ING purpose text. Runs **automatically on import** (Jacqueline decided, 2026-12-15). Still open: which AI provider and model, and the new library this needs (Jacqueline's OK required). The API key goes in `.env` (in `.gitignore`).
      *Done when:* imported uncategorized expenses get a category from the list, manual correction still works, without an API key or on an API error they stay "Uncategorized", tests pass with the API mocked.
 
