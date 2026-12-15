@@ -156,3 +156,4 @@ _One line per session: what got done._
 | 2026-12-14 | Phase 5 done (Jacqueline's OK); logged 3 h for the React build in `PLAN.md`; discussed Playwright tests for phase 6 |
 | 2026-12-14 | Playwright set up on `phase-6-readme`: 6 browser tests, own throwaway backend, short commands `npm run e2e` / `e2e-watch` / `e2e-report`. First run 1 of 6 passed (test mistakes, see Gotchas); after fixes 6 of 6, twice |
 | 2026-12-15 | Jacqueline ran the browser tests herself (all pass) and found that rerunning one test in watch mode failed on leftover data; every test now resets the November data first (6 passed, 12 with each test twice) |
+| 2026-12-15 | README written (what it does, setup, start, try-out with the sample statement, CSV format, tests, structure, API); commands and API paths checked against `package.json` and `backend/app/main.py` |
