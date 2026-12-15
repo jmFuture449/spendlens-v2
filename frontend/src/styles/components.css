@@ -88,7 +88,8 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
 .sl-drop:focus-within { box-shadow: var(--focus-ring); }
 .sl-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .sl-drop-title { font-size: 17px; line-height: 24px; font-weight: 600; }
-.sl-drop-file { font-variant-numeric: tabular-nums; }
+/* bank file names can be one long "word" (ING: date, IBAN, date): let them wrap anywhere */
+.sl-drop-file { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
 /* ImportResult */
 .sl-result-counts { display: grid; grid-template-columns: repeat(2, minmax(0, 200px)); }

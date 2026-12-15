@@ -256,10 +256,12 @@ function Result(props: {
   )
 }
 
+// "imported" (green) and "rejected" (red) get a coloured figure and a side bar when above 0,
+// so the eye goes to them first; skipped counts are only information and stay grey.
 function Count({ value, label, tone }: { value: number; label: string; tone: 'positive' | 'negative' | 'muted' }) {
   return (
-    <div className="count">
-      <span className="count-figure">{value}</span>
+    <div className={tone === 'muted' ? 'count' : `count count-strong count-strong-${tone}`}>
+      <span className={`count-figure tone-${tone}`}>{value}</span>
       <span className={`count-label tone-${tone}`}>{label}</span>
     </div>
   )
