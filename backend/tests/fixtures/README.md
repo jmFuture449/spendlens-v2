@@ -47,3 +47,21 @@ All expected results were agreed with Jacqueline on 2026-12-09 (details in `PROG
 
 "Same file imported twice": import `statement_2026-11.csv` two times in one test → 2nd time 0 imported, 15 skipped.
 A row counts as already imported when date, amount and description match an expense that existed before this import.
+
+## ING bank exports (phase 7)
+
+Second supported format: the CSV that ING online banking exports (Umsatzanzeige → "Exportieren"). Rules agreed with Jacqueline on 2026-12-15 (details in `PLAN.md`, phase 7). The files copy the structure of a real ING export (Windows-1252, `;`, no quotes, `\r\n`, account information above the header); every name, IBAN, amount and reference is made up.
+
+- Header recognised by the columns `Buchung`, `Auftraggeber/Empfänger` and `Betrag`, wherever it is in the file.
+- Date from `Buchung`, description from `Auftraggeber/Empfänger` (empty → `Buchungstext`), amount from `Betrag`, currency from the column right after `Betrag`.
+- Minus amount = expense, stored as positive cents. Plus amount = income or refund: skipped as "skipped, income …", not an error.
+- Row numbers count real file lines.
+
+| File | What it tests | Expected |
+|---|---|---|
+| `ing_with_balance.csv` | Export with balance column (`…;Saldo;Währung;Betrag;Währung`), 13 info lines, header on line 14 | 6 imported (Uncategorized), 2 skipped as income (rows 16, 19), no errors; empty payee → "Entgelt"; extra `;` in `Verwendungszweck` (row 21) still imported; `Buchung` date used, not `Wertstellungsdatum` (row 17) |
+| `ing_without_balance.csv` | Same rows, export without balance (`…;Referenz;Betrag;Währung`), no `Saldo` info line, header on line 13 | Same 6 expenses, income skipped at rows 15, 18 |
+| `ing_bad_rows.csv` | Invalid date (15), `abc` (16), `0,00` (17), `USD` (18), too few values (19) | 2 imported, 5 errors |
+| `ing_header_only.csv` | Info lines + header, no rows | 0 imported, 0 errors |
+
+Also tested without a file: the same ING file saved as UTF-8 with BOM (imports the same), a file in neither format (one "Row 1: header missing" error naming both formats), and importing `ing_without_balance.csv` twice (2nd time: 6 "already imported", 2 income skipped). Account information (IBAN, name, balance) and the `Verwendungszweck` / `Referenz` columns must never appear in the database or the import answer.

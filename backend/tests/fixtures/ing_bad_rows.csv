@@ -1,0 +1,20 @@
+Umsatzanzeige;Datei erstellt am: 30.11.2026 18:00
+
+IBAN;DE00 0000 0000 0000 0000 00
+Kontoname;Girokonto
+Bank;ING
+Kunde;Max Mustermann
+Zeitraum;01.11.2026 - 30.11.2026
+
+Sortierung;Datum absteigend
+
+In der CSV-Datei finden Sie alle bereits gebuchten Umsätze. Die vorgemerkten Umsätze werden nicht aufgenommen, auch wenn sie in Ihrem Internetbanking angezeigt werden.
+
+Buchung;Wertstellungsdatum;Auftraggeber/Empfänger;Buchungstext;Verwendungszweck;Referenz;Betrag;Währung
+30.11.2026;30.11.2026;Supermarkt Frisch;Lastschrift;Einkauf;REF0101;-23,40;EUR
+32.11.2026;30.11.2026;Supermarkt Frisch;Lastschrift;Einkauf;REF0102;-5,00;EUR
+29.11.2026;29.11.2026;Kiosk am Markt;Lastschrift;Einkauf;REF0103;abc;EUR
+28.11.2026;28.11.2026;Kiosk am Markt;Lastschrift;Storno;REF0104;0,00;EUR
+27.11.2026;27.11.2026;Online Shop USA;Lastschrift;Order 99;REF0105;-10,00;USD
+26.11.2026;26.11.2026;Kiosk am Markt;Lastschrift
+25.11.2026;25.11.2026;Apotheke am Platz;Lastschrift;Einkauf;REF0106;-7,95;EUR

@@ -1,0 +1,21 @@
+Umsatzanzeige;Datei erstellt am: 30.11.2026 18:00
+
+IBAN;DE00 0000 0000 0000 0000 00
+Kontoname;Girokonto
+Bank;ING
+Kunde;Max Mustermann
+Zeitraum;01.11.2026 - 30.11.2026
+
+Sortierung;Datum absteigend
+
+In der CSV-Datei finden Sie alle bereits gebuchten Umsätze. Die vorgemerkten Umsätze werden nicht aufgenommen, auch wenn sie in Ihrem Internetbanking angezeigt werden.
+
+Buchung;Wertstellungsdatum;Auftraggeber/Empfänger;Buchungstext;Verwendungszweck;Referenz;Betrag;Währung
+28.11.2026;28.11.2026;Bäckerei Müller;Lastschrift;VISA Debitkarte Kartenzahlung;REF0001;-4,80;EUR
+27.11.2026;27.11.2026;Arbeitgeber Beispiel GmbH;Gehalt/Rente;Gehalt November 2026;REF0002;2.500,00;EUR
+25.11.2026;26.11.2026;Stadtwerke Musterstadt;Lastschrift;Abschlag Strom November;REF0003;-85,00;EUR
+20.11.2026;20.11.2026;Möbelhaus Beispiel;Lastschrift;Rechnung 2026-1120;REF0004;-1.234,56;EUR
+15.11.2026;15.11.2026;Versandhandel Beispiel;Gutschrift;Erstattung Bestellung 4711;REF0005;19,99;EUR
+10.11.2026;10.11.2026;;Entgelt;Kontoführung November;REF0006;-2,50;EUR
+05.11.2026;05.11.2026;Verkehrsbetriebe Musterstadt;Lastschrift;Monatskarte November; Kundennr. 123;REF0007;-49,00;EUR
+01.11.2026;01.11.2026;Hausverwaltung Beispiel;Dauerauftrag;Miete November;REF0008;-850,00;EUR
