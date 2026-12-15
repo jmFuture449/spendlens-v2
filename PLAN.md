@@ -132,6 +132,10 @@ Added 2026-12-15 (Jacqueline decided). Phases 1–5 took 12.5 of the planned 20 
      - **Automatic recognition:** the same upload on the Import screen finds the ING header by itself; no extra button. A line counts as the ING header when it has the columns `Buchung`, `Auftraggeber/Empfänger` and `Betrag`, so both variants (and the varying number of info lines above) work. Lines above the header are skipped and never stored.
      - **Columns used:** date from `Buchung`, description from `Auftraggeber/Empfänger` only (payee: short and less personal), amount from `Betrag`, currency from the `Währung` right after `Betrag`. The other columns (including the running balance `Saldo`) are ignored. No category column, so ING rows arrive as "Uncategorized".
      - **Amounts:** in ING files a minus amount is an expense and is stored as a positive amount (`-13,05` → 1305 cents). Our own format keeps positive amounts for expenses (negative still rejected there).
+     - **Empty payee** (e.g. bank fees): the description becomes the `Buchungstext` instead (e.g. "Entgelt"), so the row isn't lost.
+     - **`0,00` amount:** a row error, the same as in our own format.
+     - **Row numbers** in messages count the real file lines, so the first row after the header is e.g. "Row 15" and can be found in Excel or an editor.
+     - **No quotes:** ING writes every value as plain text, without quotation marks.
      - **Importing the same file twice:** already handled by the existing duplicate check (same date, amount and description → "skipped, already imported").
      - **Documentation:** the README and the Import screen both say which two formats work.
      - **Plus amounts** (income, refunds) in ING files are skipped and shown as a neutral count, like "already imported", not as errors: SpendLens only tracks expenses.
