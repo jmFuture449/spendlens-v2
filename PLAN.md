@@ -135,7 +135,7 @@ Added 2026-12-15 (Jacqueline decided). Phases 1–5 took 12.5 of the planned 20 
      - **Empty payee** (e.g. bank fees): the description becomes the `Buchungstext` instead (e.g. "Entgelt"), so the row isn't lost.
      - **`0,00` amount:** a row error, the same as in our own format.
      - **Row numbers** in messages count the real file lines, so the first row after the header is e.g. "Row 15" and can be found in Excel or an editor.
-     - **No quotes:** ING writes every value as plain text, without quotation marks.
+     - **No quotes:** ING writes every value as plain text, without quotation marks. So a `;` typed inside a text (almost always the long `Verwendungszweck`) gives a row too many values. Such rows are **read from both ends**: `Buchung` … `Buchungstext` from the left, `Betrag` and its `Währung` from the right, so they still import. Limit: a `;` inside the payee name would give a wrong description (never a wrong amount).
      - **Importing the same file twice:** already handled by the existing duplicate check (same date, amount and description → "skipped, already imported").
      - **Documentation:** the README and the Import screen both say which two formats work.
      - **Plus amounts** (income, refunds) in ING files are skipped and shown as a neutral count, like "already imported", not as errors: SpendLens only tracks expenses.
