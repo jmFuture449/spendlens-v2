@@ -8,6 +8,9 @@ venv/
 # --- Node / Vite (frontend) ---
 node_modules/
 dist/
+# Playwright results and reports (made on every test run)
+test-results/
+playwright-report/
 
 # --- SpendLens data and secrets ---
 # The SQLite database holds real expense data
