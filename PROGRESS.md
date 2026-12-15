@@ -110,6 +110,10 @@ _Choices made along the way, and why. Newest at the bottom._
 | 2026-12-15 | AI categorization becomes phase 7, feature 2 (was the stretch goal); sends payee and amount only | It is one of the two "advanced feature" options of the training; n8n stays out of scope | Jacqueline decided, `PLAN.md` |
 | 2026-12-15 | Plus amounts (income, refunds) in ING files are skipped and shown as a neutral count, not as errors | SpendLens only tracks expenses; matches the PDF conversion rule | Jacqueline decided, `PLAN.md` |
 | 2026-12-15 | AI categorization runs automatically on import | Matches the training's wording "automatic categorization of new expenses"; no extra click | Jacqueline decided, `PLAN.md` |
+| 2026-12-15 | ING header corrected from Jacqueline's real (anonymised, header-only) export: it also has `Saldo` and `Währung` twice (`…;Referenz;Saldo;Währung;Betrag;Währung`); 13 lines of account information above it; Windows-1252. The amount's currency is the `Währung` right after `Betrag` | The column list given earlier was missing `Saldo` and the first `Währung`; the importer must use the real layout | Jacqueline's example file (outside the project), `PLAN.md` |
+| 2026-12-15 | Real expenses are not used as test data, not even with the account data replaced: the ING test file keeps the real file's structure, rows are made up | Test files end up on GitHub; real payees, amounts and dates show a person's life, and purpose/reference fields can hold card numbers and IBANs | Jacqueline decided (Claude's recommendation) |
+| 2026-12-15 | FinTS noted as an idea for later, not part of phase 7 | Needs banking PIN/TAN handling, product registration and a new library | Jacqueline decided, `PLAN.md` |
+| 2026-12-15 | Both ING header variants are supported: with balance (`…;Referenz;Saldo;Währung;Betrag;Währung`) and without (`…;Referenz;Betrag;Währung`, ING's "leave out balance" checkbox). The ING header is recognised by the columns `Buchung`, `Auftraggeber/Empfänger` and `Betrag`; the amount's currency is the column right after `Betrag` in both | Explains the two column lists from earlier; one rule covers both variants | Jacqueline found it in ING's export dialog, `PLAN.md` |
 
 ## Gotchas
 _Things that went wrong once and shouldn't again._
@@ -173,3 +177,5 @@ _One line per session: what got done._
 | 2026-12-15 | Found ING's CSV export (web banking only); ING CSV import added to phase 7, details still open |
 | 2026-12-15 | Decided the ING import details and added AI categorization to phase 7 |
 | 2026-12-15 | Last ING import detail decided (plus amounts skipped); AI categorization runs on import |
+| 2026-12-15 | Checked Jacqueline's header-only ING example: header corrected in `PLAN.md`; FinTS added to ideas for later; ING edge-case list drafted |
+| 2026-12-15 | Found the reason for the two ING headers (balance checkbox); both variants added to `PLAN.md` |
