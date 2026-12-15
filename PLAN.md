@@ -96,9 +96,11 @@ GET/POST        /expenses
 PUT/DELETE      /expenses/{id}
 POST            /import                       (CSV upload -> {imported, errors[]})
 GET             /summary/{month}              (totals per category + over-budget flags)
-PUT             /budgets/{month}/{category}
+PUT             /budgets/{month}/{category_id}   (e.g. /budgets/2026-11/1)
 GET             /categories
 ```
+
+The budget path takes the category's id, not its name (Jacqueline decided, 2026-12-11; see `PROGRESS.md`).
 
 ---
 
