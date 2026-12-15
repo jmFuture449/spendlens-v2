@@ -21,6 +21,7 @@ Daily use: short scripts from the root `package.json` (each app in its own termi
 - `npm run backend` → http://localhost:8001, test page at http://localhost:8001/docs
 - `npm run frontend` → http://localhost:5173
 - `npm test` → backend tests (pytest)
+- `npm run e2e` → browser tests (Playwright); stop `npm run backend` first, they need port 8001. `npm run e2e-watch` to watch them, `npm run e2e-report` for the last report
 
 The full commands behind these live in the root `package.json` "scripts" section.
 
@@ -30,6 +31,7 @@ The full commands behind these live in the root `package.json` "scripts" section
 - The CSV importer must never crash on a bad row: import valid rows, return a list of row errors.
 - No business logic in FastAPI route handlers; it belongs in `db.py`, `importer.py`, `reports.py`.
 - Don't add new libraries or features outside `PLAN.md` without asking me first.
+- Mark temporary code (setup checks, debug helpers) with a comment saying when to remove it, e.g. `# Temporary: remove after phase 1`.
 
 ## How to work with me
 - I'm learning AI-assisted development and have a 24-hour budget, so keep things simple.
@@ -39,6 +41,8 @@ The full commands behind these live in the root `package.json` "scripts" section
 - Wait for my OK before moving on to the next phase.
 - Never commit without asking me.
 - Update `PROGRESS.md` at the end of each phase (before asking for my OK) and when we make a decision.
+- When a decision changes or clarifies something in `PLAN.md` (an API path, a screen, the scope), update `PLAN.md` in the same step, not only `PROGRESS.md`.
+- At the end of each phase, before asking for my OK: compare the API list in `PLAN.md` with the routes in `backend/app/main.py`, and look for leftover temporary code. Report what you find.
 - End every reply with a summary: a horizontal rule (`---`), then one quote block (`> **Summary:** …`) of 1–2 short sentences saying what you did (or the key answer) and what's next or waiting on me.
 
 ## Project notes rules
