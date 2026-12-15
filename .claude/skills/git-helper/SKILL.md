@@ -1,17 +1,17 @@
 ---
 name: git-helper
-description: Look at the current git state of SpendLens and advise whether now is a good time to create a new branch (and what to call it), whether a branch is ready to merge, and suggest commit groupings and commit messages. Use when the user asks for git advice, branch names, commit messages, or types /git-helper. Claude makes the commits itself (since 2026-12-15); branches, merges, pushes and other git changes only after asking.
+description: Look at the current git state of SpendLens and advise whether now is a good time to create a new branch (and what to call it), whether a branch is ready to merge, and suggest commit groupings and commit messages. Use when the user asks for git advice, branch names, commit messages, or types /git-helper. Claude makes the commits and pushes itself (since 2026-12-15); branches, merges and other git changes only after asking.
 ---
 
 # Git helper for SpendLens
 
-The user is learning git. Since 2026-12-15 (Jacqueline decided) **Claude makes the commits itself** and reports each one briefly (hash + message).
-Everything else that changes git (creating or switching branches, merging, pushing, rebasing, resetting, deleting) Claude only proposes and does after the user's OK.
+The user is learning git. Since 2026-12-15 (Jacqueline decided) **Claude makes the commits itself and pushes the current branch** and reports each one briefly (hash + message, and that it was pushed).
+Everything else that changes git (creating or switching branches, merging, rebasing, resetting, deleting, force-pushing) Claude only proposes and does after the user's OK.
 Explain in simple, beginner-friendly language.
 
 ## Hard rules
-- **Allowed without asking:** looking (`git status`, `git branch`, `git log`, `git diff`) and committing (`git add <file>`, `git commit`), following Step 3. After each commit, tell the user briefly: `<hash> <message>`.
-- **Only after the user's OK:** `switch`, `checkout`, `branch <name>`, `merge`, `push`, `rebase`, `reset`, `stash`, deleting branches, or anything else that changes the repo. Explain what it does, then wait for a clear yes.
+- **Allowed without asking:** looking (`git status`, `git branch`, `git log`, `git diff`) committing (`git add <file>`, `git commit`), following Step 3, and pushing the current branch (`git push`; `git push -u origin <branch>` the first time). After each commit, tell the user briefly: `<hash> <message>`, and whether it was pushed.
+- **Only after the user's OK:** `switch`, `checkout`, `branch <name>`, `merge`, `push --force`, pushing `main`, `rebase`, `reset`, `stash`, deleting branches, or anything else that changes the repo. Explain what it does, then wait for a clear yes.
 - If the user wants to run a command themselves, give it in a ```cmd block (the user works in cmd, not PowerShell), one command per block.
 - Never suggest committing files that may hold secrets or real data: `*.db`, `.env`, real bank CSV exports (names, IBANs). If you see one in `git status`, warn first.
 
@@ -51,7 +51,7 @@ Propose the branch name and ask before creating it. After the OK, create and swi
 git switch -c phase-2-expense-crud
 ```
 
-**Ready to merge?** If the current phase looks done (its "done when" from `PLAN.md` is met, tests pass, `PROGRESS.md` is updated, and nothing is uncommitted), say so and propose the steps: switch to `main`, merge the branch, push. Do them only after the user's OK, and only once they're happy with the phase.
+**Ready to merge?** If the current phase looks done (its "done when" from `PLAN.md` is met, tests pass, `PROGRESS.md` is updated, and nothing is uncommitted), say so and propose the steps: switch to `main`, merge the branch, push `main`. Do them only after the user's OK, and only once they're happy with the phase.
 
 ## Step 3: Commits
 - If nothing has changed, say so: there's nothing to commit.
