@@ -18,7 +18,7 @@ Expense and budget management app for the AI Engineering training final project.
 - Simple web interface (React + TypeScript)
 
 ### Stretch goal (only if phases 1–5 are done with time to spare)
-- AI categorization of uncategorized expenses (~2 h, taken from the buffer)
+- AI categorization of uncategorized expenses (~2 h, taken from the buffer). Now planned as phase 7, feature 2 (2026-12-15).
 
 ### Out of scope
 Login / user accounts, CLI, router library, charts, UI component library, Docker, deployment, n8n workflow.
@@ -124,8 +124,17 @@ Added 2026-12-15 (Jacqueline decided). Phases 1–5 took 12.5 of the planned 20 
 
 - **Runs alongside phase 6** on its own branch `phase-7-extras`, made from `phase-6-readme`, while phase 6 waits for answers from Jacqueline's tutor. Phase 6 still gets finished and merged into `main` first.
 - **Chosen features:** picked from "Ideas for later" (or the AI categorization stretch goal). Each one is added to this list when chosen, with its own "done when".
-  1. **ING CSV import** (Jacqueline decided, 2026-12-15): import the CSV that ING online banking exports (Umsatzanzeige → "Exportieren"), so real statements can be used without editing them by hand. ING's columns: `Buchung;Wertstellungsdatum;Auftraggeber/Empfänger;Buchungstext;Verwendungszweck;Referenz;Betrag;Währung`, with lines of account information (creation date, IBAN, name, period) above the header. Details still to decide before the tests are written. Claude's suggestions: the same upload recognises the ING header by itself; lines above the header are skipped and never stored; date from `Buchung`, description from `Auftraggeber/Empfänger`, minus amounts become expenses and plus amounts are skipped (the PDF conversion rule under "Ideas for later"). Test files use made-up names and IBANs only.
-     *Done when:* an ING export imports without editing, account information is not stored, the edge-case tests pass.
+  1. **ING CSV import** (Jacqueline decided, 2026-12-15): import the CSV that ING online banking exports (Umsatzanzeige → "Exportieren"), so real statements can be used without editing them by hand. ING's columns: `Buchung;Wertstellungsdatum;Auftraggeber/Empfänger;Buchungstext;Verwendungszweck;Referenz;Betrag;Währung`, with lines of account information (creation date, IBAN, name, period) above the header. SpendLens then supports **two CSV formats**: its own (`date,amount,description,category`, positive amounts) and the ING export. Decided (Jacqueline, 2026-12-15):
+     - **Automatic recognition:** the same upload on the Import screen finds the ING header by itself; no extra button. Lines above the header are skipped and never stored.
+     - **Columns used:** date from `Buchung`, description from `Auftraggeber/Empfänger` only (payee: short and less personal), amount from `Betrag`. The other columns are ignored. No category column, so ING rows arrive as "Uncategorized".
+     - **Amounts:** in ING files a minus amount is an expense and is stored as a positive amount (`-13,05` → 1305 cents). Our own format keeps positive amounts for expenses (negative still rejected there).
+     - **Importing the same file twice:** already handled by the existing duplicate check (same date, amount and description → "skipped, already imported").
+     - **Documentation:** the README and the Import screen both say which two formats work.
+     - Still open: plus amounts (income, refunds) in ING files. Claude suggests skipping them with a neutral count, like "already imported", not as errors.
+     - Test files use made-up names and IBANs only.
+     *Done when:* an ING export imports without editing, account information is not stored, our own format still imports as before, the edge-case tests pass, README and Import screen name both formats.
+  2. **AI categorization** (Jacqueline decided, 2026-12-15; the training's "advanced feature" option "automatic categorization of new expenses using an AI API"): uncategorized expenses get a category from the existing list, suggested by an AI API. Rules in "Stretch: AI categorization" below. Sends the payee and amount, never the full ING purpose text. Still open: when it runs (automatically on import or by a button), which AI provider and model, and the new library this needs (Jacqueline's OK required). The API key goes in `.env` (in `.gitignore`).
+     *Done when:* imported uncategorized expenses get a category from the list, manual correction still works, without an API key or on an API error they stay "Uncategorized", tests pass with the API mocked.
 
 ---
 
