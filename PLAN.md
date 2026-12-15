@@ -123,7 +123,9 @@ The budget path takes the category's id, not its name (Jacqueline decided, 2026-
 Added 2026-12-15 (Jacqueline decided). Phases 1–5 took 12.5 of the planned 20 h, so phase 7 uses that saved time, not extra hours: **24 h stays the limit**. Its budget is whatever phase 6 leaves over, at most 7.5 h (24 − 12.5 used − 4 for phase 6). If phase 6 needs more time, phase 7 gets less.
 
 - **Runs alongside phase 6** on its own branch `phase-7-extras`, made from `phase-6-readme`, while phase 6 waits for answers from Jacqueline's tutor. Phase 6 still gets finished and merged into `main` first.
-- **Chosen features:** not decided yet. Picked from "Ideas for later" (or the AI categorization stretch goal). Each one is added to this list when chosen, with its own "done when".
+- **Chosen features:** picked from "Ideas for later" (or the AI categorization stretch goal). Each one is added to this list when chosen, with its own "done when".
+  1. **ING CSV import** (Jacqueline decided, 2026-12-15): import the CSV that ING online banking exports (Umsatzanzeige → "Exportieren"), so real statements can be used without editing them by hand. ING's columns: `Buchung;Wertstellungsdatum;Auftraggeber/Empfänger;Buchungstext;Verwendungszweck;Referenz;Betrag;Währung`, with lines of account information (creation date, IBAN, name, period) above the header. Details still to decide before the tests are written. Claude's suggestions: the same upload recognises the ING header by itself; lines above the header are skipped and never stored; date from `Buchung`, description from `Auftraggeber/Empfänger`, minus amounts become expenses and plus amounts are skipped (the PDF conversion rule under "Ideas for later"). Test files use made-up names and IBANs only.
+     *Done when:* an ING export imports without editing, account information is not stored, the edge-case tests pass.
 
 ---
 
