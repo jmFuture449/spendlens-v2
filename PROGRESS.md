@@ -5,11 +5,19 @@ Phase checkboxes and the time log stay in `PLAN.md`; this file holds what the pl
 Every entry says where it comes from: a file, a test, or "Jacqueline decided".
 
 ## Where we are
-- **Current phase:** phase 5 (frontend) is **done** (Jacqueline's OK on 2026-12-14): 3 screens with all their states, built from the SpendLens design system, checked in the browser by Claude and by Jacqueline. Next: merge `phase-5-frontend` into `main`, then phase 6. Time used: 12.5 of 24 h (phase 5: 2.5 h design + 3 h React = 5.5 of 7 h); 11.5 h left, phase 6 has 4 h planned (`PLAN.md` time log).
-- **Open questions:** Playwright browser tests (about 5 tests of the main flows, ~1–1.5 h, at the start of phase 6)? Not in `PLAN.md` (tests are backend only), needs a new library and a ~150–200 MB browser download: waiting for Jacqueline's decision.
+- **Current phase:** phase 6 (buffer, README, presentation) on branch `phase-6-readme`, started with Playwright browser tests. Phase 5 (frontend) is **done** (Jacqueline's OK on 2026-12-14): 3 screens with all their states, built from the SpendLens design system, checked in the browser by Claude and by Jacqueline. Merged into `main`. Time used: 12.5 of 24 h (phase 5: 2.5 h design + 3 h React = 5.5 of 7 h); 11.5 h left, phase 6 has 4 h planned (`PLAN.md` time log).
+- **Open questions:** none right now.
 
 ### How to test the app without touching the real database
 Ask Claude to "start the app with the test database": Claude starts a backend on port 8001 with a throwaway database (`test_spendlens.db` in Claude's scratchpad, outside the project; November sample statement + budgets). Restarting it resets that data. Don't run `npm run backend` at the same time (same port). The real `backend/spendlens.db` stays empty; `*.db` is in `.gitignore`.
+
+### How to run the browser tests
+Stop `npm run backend` first (port 8001 must be free; `npm run frontend` may keep running). Then, from the project folder:
+- `npm run e2e`: runs the 6 Playwright tests, shows ok or x per test (about 10 seconds)
+- `npm run e2e-watch`: opens Playwright's window to watch each step
+- `npm run e2e-report`: opens the report of the last run
+
+Each test starts from fresh November data, so you can rerun any single test. Last result: **6 passed** on 2026-12-15, and 12 passed with every test run twice. (Source: `npm run e2e` run by Claude)
 
 ## Decisions
 _Choices made along the way, and why. Newest at the bottom._
@@ -91,6 +99,8 @@ _Choices made along the way, and why. Newest at the bottom._
 | 2026-12-14 | Added to `PLAN.md` ideas for later: month and year picker (arrows stay; range limit), tooltips for extra detail (labels stay), dashboard page with charts (trend over months first, bars rather than pie). Found: the month arrows have no limit today (frontend and API accept any 4-digit year) | Ideas from Jacqueline's design check, outside the plan and the 24 h | Jacqueline decided, `PLAN.md`, `format.ts`, `backend/app/models.py` |
 | 2026-12-14 | All big serif figures are regular (400): the three Summary figures (before: first 500, others 300) and the Import counts (before 300). The "strong" figure variant is removed. Same change in the SpendLens design system (bundle, `tokens.json`: `figure-strong` removed, `figure-xl`/`figure-lg` 400, Stat guideline) and in the "SpendLens screens" canvas | One heavier figure next to lighter ones of the same size looked like a slip, not hierarchy, and the light cut looked thin at the smaller sizes the figures shrink to; order carries the hierarchy | Jacqueline decided, `styles/components.css`, `styles/screens.css`, `SummaryScreen.tsx`, design system on claude.ai |
 | 2026-12-14 | Import screen checks the server when it opens (asks for the category list, no backend change): if it is unreachable, the same "can't reach its server" notice shows right away and the drop box is dimmed and disabled; Try again checks again (or re-sends the file if an upload failed). The check during the upload stays | Summary and Expenses show the notice at once because they load data; Import only noticed at upload, after the user had picked a file. Same behaviour on every screen | Jacqueline decided, `ImportScreen.tsx`, `styles/screens.css` |
+| 2026-12-14 | Playwright browser tests added to phase 6 (~1.5 h): about 5 tests of the main flows, run with `npm run e2e`. They start their own backend on a throwaway database (`backend/tests/e2e_server.py`, Windows temp folder) and refuse to run if another backend already uses port 8001, so the real database is never touched. New dev library `@playwright/test`; the Chromium test browser is downloaded by Jacqueline with `npx playwright install chromium` | The frontend was only tested by hand; automated checks protect it from later changes and show testing in the final presentation | Jacqueline decided, `PLAN.md` |
+| 2026-12-14 | Short command names for the browser tests: `npm run e2e`, `e2e-watch`, `e2e-report` (instead of `test:e2e:ui` style) | Easier to remember and type; "watch" says what the window is for | Jacqueline asked for shorter names, Claude suggested these, `package.json` |
 | 2026-12-11 | Frontend testing with data uses a throwaway database: a scratchpad script runs the backend on port 8001 with the sample CSV `backend/tests/fixtures/statement_2026-11.csv` and the canvas budgets. The real `backend/spendlens.db` is not touched (it has no expenses or budgets yet) | Saving budgets writes data | Claude's setup, Jacqueline's rule "no test data in the real DB" |
 
 ## Gotchas
@@ -102,6 +112,8 @@ _Things that went wrong once and shouldn't again._
 
 - For the presentation (`PLAN.md`: "document which cases the AI got wrong"): the importer passed all 65 new tests on the first run because the edge cases were agreed and tested first. The one mistake was in a test: Claude's mental sum of the November file was wrong (167,714 instead of 154,714 cents), caught by letting Python add it up. Lesson: compute expected numbers, don't guess them. (Source: `backend/tests/test_import_api.py`)
 - Don't upload test files through `/docs` while `npm run backend` is running: it writes into the real `backend/spendlens.db`. (Source: `backend/app/db.py` DB_PATH)
+- For the presentation: the first Playwright run had 5 of 6 tests failing, all mistakes in Claude's tests, none in the app. (1) The sidebar buttons are named "01 Summary", not "Summary". (2) The Expenses screen keeps a hidden phone list next to the table, so texts exist twice. (3) A test types faster than a person: it typed into the budget field while the screen was still refreshing from the previous save, and the refresh wiped it. Waiting for the server's answer wasn't enough; the test now waits for the new "8,10 € left" on screen. Lesson: look at what the page really shows (Playwright's page snapshot) and wait for visible results, not for network calls. (Source: `frontend/e2e/`, test runs on 2026-12-14)
+- Browser tests must not depend on each other's data. At first the test data was filled in only when the test backend started. In `npm run e2e-watch` that backend keeps running, so when Jacqueline reran one Summary test after a full run, it saw the 12 expenses the Import test had added and failed. Fix: `backend/tests/e2e_data.py` resets the November data before every test (`test.beforeEach`). Checked with `--repeat-each 2` (every test twice in one session): 12 passed. (Source: Jacqueline's watch-mode run, `frontend/e2e/helpers.ts`)
 
 ## Session log
 _One line per session: what got done._
@@ -142,3 +154,5 @@ _One line per session: what got done._
 | 2026-12-14 | Big figures all regular in the app, the design system and the screens canvas |
 | 2026-12-14 | Import screen now shows the offline notice when it opens; checked with the test backend stopped (notice, dimmed box, Try again while off) and started again (Try again brings the box back) |
 | 2026-12-14 | Phase 5 done (Jacqueline's OK); logged 3 h for the React build in `PLAN.md`; discussed Playwright tests for phase 6 |
+| 2026-12-14 | Playwright set up on `phase-6-readme`: 6 browser tests, own throwaway backend, short commands `npm run e2e` / `e2e-watch` / `e2e-report`. First run 1 of 6 passed (test mistakes, see Gotchas); after fixes 6 of 6, twice |
+| 2026-12-15 | Jacqueline ran the browser tests herself (all pass) and found that rerunning one test in watch mode failed on leftover data; every test now resets the November data first (6 passed, 12 with each test twice) |

@@ -51,7 +51,7 @@ Login / user accounts, CLI, router library, charts, UI component library, Docker
 | Database | SQLite (built-in `sqlite3`) | Nothing to install |
 | Frontend | React + TypeScript via Vite | Standard setup, minimal configuration |
 | Styling | Plain CSS | No time for a UI library |
-| Tests | pytest (backend only) | CSV edge cases live in the backend |
+| Tests | pytest (backend) + Playwright (browser tests of the 3 screens) | CSV edge cases live in the backend; Playwright checks the main flows end to end (added in phase 6, Jacqueline decided) |
 
 ---
 
@@ -111,7 +111,7 @@ GET             /categories
 | 3 | Backend: CSV import + edge-case tests | 5 | Broken CSVs import valid rows and return row-level errors | ☑ |
 | 4 | Backend: monthly summary + budgets + alerts | 2 | `GET /summary/2026-11` returns totals and over-budget flags | ☑ |
 | 5 | Frontend: 3 screens | 7 | Everything can be demoed in the browser | ☑ |
-| 6 | Buffer, README, presentation prep | 4 | | ☐ |
+| 6 | Buffer, README, presentation prep; Playwright browser tests (~1.5 h, added 2026-12-14) | 4 | `npm run e2e` passes; README explains setup and use | ☐ |
 |   | **Total** | **24** | | |
 
 **Finish and test the backend (phases 2–4) before writing any React.**
