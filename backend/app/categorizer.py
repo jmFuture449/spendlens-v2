@@ -36,7 +36,8 @@ UNSURE = "unsure"
 
 # Short hints so the AI knows what each starter category means.
 HINTS = {
-    "Groceries": "supermarkets, bakeries, drugstores",
+    "Groceries": "supermarkets, bakeries, food shops",
+    "Drugstore": "drugstores (dm, Rossmann), cosmetics, perfume, skin care, toiletries",
     "Rent": "rent and utilities: electricity, gas, water, broadcasting fee (Rundfunkbeitrag)",
     "Transport": "public transport, train, taxi, fuel, car sharing",
     "Eating out": "restaurants, cafés, takeaway, food delivery",
@@ -57,6 +58,19 @@ HINTS = {
 PAYMENT_SERVICES = re.compile(r"\b(paypal|amazon|klarna)\b", re.IGNORECASE)
 
 
+# A fixed category for some payment services, because the bank file never says what was
+# bought: in Jacqueline's household Amazon is mostly leisure or hobby shopping (Jacqueline
+# decided, 2026-12-16). Easy to correct by hand; a correction is never copied to other
+# Amazon payments. PayPal and Klarna have no default: they are used for everything.
+PAYMENT_DEFAULTS = {"amazon": "Leisure"}
+
+
+def payment_default(description: str) -> str | None:
+    """The default category name for a payment service, or None."""
+    match = PAYMENT_SERVICES.search(description)
+    return PAYMENT_DEFAULTS.get(match.group(1).lower()) if match else None
+
+
 def is_payment_service(description: str) -> bool:
     """True for a payee that is only a payment service. "PayPal: Zalando SE" names the
     shop (read from ING's purpose text by the importer), so it is a normal payee."""
@@ -75,8 +89,20 @@ class CategorizeResult:
 def categorize(conn: sqlite3.Connection, expenses: list[Expense]) -> CategorizeResult:
     """Give the uncategorized expenses of one import a category where possible."""
     todo = [e for e in expenses if e.category_id is None]
-    unknown = [e for e in todo if is_payment_service(e.description)]  # stay Uncategorized
+    categories = {c.name: c.id for c in db.list_categories(conn)}
     categorized = 0
+
+    # Step 0: payment services get their fixed default (Amazon) or stay Uncategorized.
+    unknown = []
+    for expense in todo:
+        if not is_payment_service(expense.description):
+            continue
+        default = payment_default(expense.description)
+        if default in categories:
+            db.set_category(conn, expense.id, categories[default])
+            categorized += 1
+        else:
+            unknown.append(expense)
 
     # Step 1: memory.
     ask: list[Expense] = []
@@ -103,7 +129,6 @@ def categorize(conn: sqlite3.Connection, expenses: list[Expense]) -> CategorizeR
         payees.setdefault(expense.description.casefold(), []).append(expense)
     groups = list(payees.values())
 
-    categories = {c.name: c.id for c in db.list_categories(conn)}
     try:
         answer = _ask_gemini(_prompt(groups, categories), _schema(categories), api_key)
         chosen = _read_answer(answer, len(groups), categories)
