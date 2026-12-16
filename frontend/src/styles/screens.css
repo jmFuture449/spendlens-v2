@@ -194,3 +194,31 @@
 .appear { animation: appear 250ms ease-out; }
 @keyframes appear { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .appear { animation: none; } }
+
+/* Filters and sorting for the expense list (phase 7, feature 3) */
+.filter-bar { display: grid; grid-template-columns: 190px 210px minmax(0, 1fr) auto; gap: var(--space-3) var(--space-4); align-items: end; }
+.filter-bar .sl-field { min-width: 0; }
+.filter-bar .f-sort { display: none; } /* desktop: the column headings sort */
+.filter-bar .is-set .sl-field-control { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.filter-bar .is-set .sl-field-control:focus { box-shadow: var(--focus-ring); }
+.clear-filters { justify-self: start; padding: 10px 0; white-space: nowrap; }
+.hidden-note { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+.no-match { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-5) 0; border-top: 1px solid var(--rule); }
+.no-match p { margin: 0; }
+.no-match p + p { color: var(--ink-muted); }
+.search-match { background: #efe6c8; color: inherit; border-radius: 2px; padding: 0 1px; }
+.sort-button {
+  display: inline-flex; align-items: baseline; gap: var(--space-1); padding: 0; border: 0; background: none; cursor: pointer;
+  font: inherit; color: var(--ink-muted); text-decoration: underline dotted var(--rule-strong); text-underline-offset: 4px;
+}
+.sort-button:hover, .sort-button.is-active { color: var(--ink); }
+.sort-button:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.sort-arrow { min-width: 0.7em; text-decoration: none; }
+.sl-amount .sort-button { flex-direction: row; }
+
+@media (max-width: 900px) {
+  .filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filter-bar .f-search, .filter-bar .f-sort { grid-column: 1 / -1; }
+  .filter-bar .f-sort { display: flex; }
+  .clear-filters { grid-column: 1 / -1; padding: 0; }
+}

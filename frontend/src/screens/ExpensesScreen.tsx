@@ -1,11 +1,16 @@
-// Screen 02: every expense. A form to add one, and the list with edit and delete.
+// Screen 02: every expense. A form to add one, and the list with edit and delete,
+// filters (month, category, search) and sorting (phase 7, feature 3).
 // Designs: "02 Expenses", "Expenses · no expenses yet", "Expenses · form errors + delete"
 // and "Server not reachable" on the canvas.
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { api, OfflineError, type Category, type Expense } from '../api'
 import { Button, CategoryTag, Field, OfflineNotice, PageHeader } from '../components/ui'
 import { checkDraft, draftFromExpense, emptyDraft, type Draft, type DraftErrors } from '../expenseDraft'
-import { formatDate, formatEuro } from '../format'
+import {
+  hasFilters, loadView, matches, monthsOf, nextSort, noFilters, saveView, sortExpenses, splitMatches,
+  type Filters, type SortKey, type View,
+} from '../expenseView'
+import { formatDate, formatEuro, formatMonth } from '../format'
 import { texts, type ScreenId } from '../texts'
 
 const t = texts.expenses
@@ -27,6 +32,14 @@ export function ExpensesScreen({ onNavigate }: { onNavigate: (screen: ScreenId) 
   const [expenses, setExpenses] = useState<Expense[]>([])
   const [announcement, setAnnouncement] = useState('') // read out by screen readers
   const [reloadCount, setReloadCount] = useState(0)
+  const [view, setViewState] = useState<View>(loadView) // filters and sort, kept while the app is open
+  const [hiddenNote, setHiddenNote] = useState('') // "Added: … It's hidden by your filters."
+
+  const setView = (next: View) => {
+    saveView(next)
+    setViewState(next)
+    setHiddenNote('')
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -54,10 +67,6 @@ export function ExpensesScreen({ onNavigate }: { onNavigate: (screen: ScreenId) 
     else setAnnouncement(texts.somethingWrong)
   }, [])
 
-  // The backend sorts newest date first; keep that order after adding or editing.
-  const sortNewestFirst = (list: Expense[]) =>
-    [...list].sort((a, b) => (a.date === b.date ? b.id - a.id : a.date < b.date ? 1 : -1))
-
   const offline = load.state === 'offline'
 
   return (
@@ -70,8 +79,13 @@ export function ExpensesScreen({ onNavigate }: { onNavigate: (screen: ScreenId) 
         categories={categories}
         disabled={load.state !== 'ready'}
         onAdded={(expense) => {
-          setExpenses((list) => sortNewestFirst([expense, ...list]))
-          setAnnouncement(t.added(expense.description))
+          setExpenses((list) => [expense, ...list]) // the list sorts itself when it is shown
+          if (matches(expense, view.filters)) {
+            setHiddenNote('')
+            setAnnouncement(t.added(expense.description))
+          } else {
+            setHiddenNote(`${t.added(expense.description)}. ${t.hiddenByFilters}`)
+          }
         }}
         onFailure={onFailure}
       />
@@ -96,8 +110,12 @@ export function ExpensesScreen({ onNavigate }: { onNavigate: (screen: ScreenId) 
           <ExpenseList
             expenses={expenses}
             categories={categories}
+            view={view}
+            onViewChange={setView}
+            hiddenNote={hiddenNote}
             onUpdated={(expense) => {
-              setExpenses((list) => sortNewestFirst(list.map((e) => (e.id === expense.id ? expense : e))))
+              setExpenses((list) => list.map((e) => (e.id === expense.id ? expense : e)))
+              setHiddenNote(matches(expense, view.filters) ? '' : t.savedHidden(expense.description))
             }}
             onDeleted={(expense) => {
               setExpenses((list) => list.filter((e) => e.id !== expense.id))
@@ -180,12 +198,15 @@ function AddForm({
 type ListProps = {
   expenses: Expense[]
   categories: Category[]
+  view: View
+  onViewChange: (view: View) => void
+  hiddenNote: string
   onUpdated: (expense: Expense) => void
   onDeleted: (expense: Expense) => void
   onFailure: (error: unknown) => void
 }
 
-function ExpenseList({ expenses, categories, onUpdated, onDeleted, onFailure }: ListProps) {
+function ExpenseList({ expenses, categories, view, onViewChange, hiddenNote, onUpdated, onDeleted, onFailure }: ListProps) {
   // Only one row can be edited or asked about at a time.
   const [editingId, setEditingId] = useState<number | null>(null)
   const [draft, setDraft] = useState<Draft>(emptyDraft)
@@ -195,7 +216,37 @@ function ExpenseList({ expenses, categories, onUpdated, onDeleted, onFailure }: 
 
   const names = new Map(categories.map((c) => [c.id, c.name]))
   const categoryName = (e: Expense) => (e.category_id === null ? null : (names.get(e.category_id) ?? null))
-  const total = expenses.reduce((sum, e) => sum + e.amount_cents, 0)
+
+  // What is shown: only the expenses that pass the filters, in the chosen order.
+  const shown = sortExpenses(expenses.filter((e) => matches(e, view.filters)), view.sort, categoryName)
+  const total = shown.reduce((sum, e) => sum + e.amount_cents, 0)
+  const filtered = hasFilters(view.filters)
+  const order = t.order[`${view.sort.key}-${view.sort.direction}`]
+  const setFilters = (change: Partial<Filters>) => onViewChange({ ...view, filters: { ...view.filters, ...change } })
+  const clearFilters = () => {
+    onViewChange({ ...view, filters: noFilters })
+    focusLater('.filter-bar .f-month select')
+  }
+  const sortBy = (key: SortKey) => onViewChange({ ...view, sort: nextSort(view.sort, key) })
+  const describe = (e: Expense) =>
+    splitMatches(e.description, view.filters.search).map((piece, i) =>
+      piece.match ? <mark key={i} className="search-match">{piece.text}</mark> : piece.text,
+    )
+
+  /** A column heading that sorts when clicked. aria-sort tells screen readers the current order. */
+  const sortHeading = (key: SortKey, label: string, width: string, className?: string) => {
+    const active = view.sort.key === key
+    const up = view.sort.direction === 'asc'
+    return (
+      <th scope="col" className={className} style={{ width }}
+        aria-sort={active ? (up ? 'ascending' : 'descending') : undefined}>
+        <button type="button" className={active ? 'sort-button is-active' : 'sort-button'} onClick={() => sortBy(key)}>
+          {label}
+          <span className="sort-arrow" aria-hidden="true">{active ? (up ? '↑' : '↓') : ''}</span>
+        </button>
+      </th>
+    )
+  }
   const set = (field: keyof Draft) => (value: string) => setDraft((d) => ({ ...d, [field]: value }))
 
   const startEdit = (expense: Expense) => {
@@ -257,12 +308,31 @@ function ExpenseList({ expenses, categories, onUpdated, onDeleted, onFailure }: 
     <section className="expense-section" aria-labelledby="list-h">
       <div className="section-head">
         <h2 id="list-h" tabIndex={-1}>{t.listTitle}</h2>
-        <p className="small-muted amount">{t.listMeta(expenses.length, formatEuro(total))}</p>
+        <p className="small-muted amount list-meta">
+          {filtered
+            ? t.listMetaFiltered(shown.length, expenses.length, formatEuro(total), order)
+            : t.listMeta(expenses.length, formatEuro(total), order)}
+        </p>
       </div>
 
+      <FilterBar expenses={expenses} categories={categories} view={view} filtered={filtered}
+        onFilters={setFilters} onSort={(sort) => onViewChange({ ...view, sort })} onClear={clearFilters} />
+
+      {hiddenNote && <p role="status" className="hidden-note">{hiddenNote}</p>}
+
+      {shown.length === 0 && (
+        <div className="no-match">
+          <p className="strong">{t.noMatchTitle}</p>
+          <p>
+            <button type="button" className="text-link" onClick={clearFilters}>{t.clearFilters}</button>
+            {t.noMatchText(expenses.length)}
+          </p>
+        </div>
+      )}
+
       {/* Phone: one block per expense */}
-      <ul className="phone-list expense-list" aria-label={t.listTitle}>
-        {expenses.map((e) => {
+      {shown.length > 0 && <ul className="phone-list expense-list" aria-label={t.listTitle}>
+        {shown.map((e) => {
           if (e.id === editingId) {
             return (
               <li key={e.id} className="editing">
@@ -285,7 +355,7 @@ function ExpenseList({ expenses, categories, onUpdated, onDeleted, onFailure }: 
           return (
             <li key={e.id} className={confirming ? 'confirming' : undefined}>
               <div className="row-between row-baseline">
-                <span className="expense-description">{e.description}</span>
+                <span className="expense-description">{describe(e)}</span>
                 <span className="amount strong">{formatEuro(e.amount_cents)}</span>
               </div>
               <div className="expense-meta">
@@ -311,24 +381,24 @@ function ExpenseList({ expenses, categories, onUpdated, onDeleted, onFailure }: 
             </li>
           )
         })}
-      </ul>
+      </ul>}
 
       {/* Desktop: a table */}
-      <div className="desktop-table">
+      {shown.length > 0 && <div className="desktop-table">
         <table className="sl-table expense-table">
           <thead>
             <tr>
-              <th scope="col" style={{ width: '16%' }}>{t.date}</th>
-              <th scope="col" style={{ width: '31%' }}>{t.description}</th>
-              <th scope="col" style={{ width: '18%' }}>{t.category}</th>
-              <th scope="col" className="sl-amount" style={{ width: '15%' }}>{t.amountShort}</th>
+              {sortHeading('date', t.date, '16%')}
+              {sortHeading('description', t.description, '31%')}
+              {sortHeading('category', t.category, '18%')}
+              {sortHeading('amount', t.amountShort, '15%', 'sl-amount')}
               <th scope="col" className="sl-actions" style={{ width: '20%' }}>
                 <span className="visually-hidden">{t.actions}</span>
               </th>
             </tr>
           </thead>
           <tbody>
-            {expenses.map((e) => {
+            {shown.map((e) => {
               if (e.id === editingId) {
                 return (
                   <tr key={e.id} className="editing">
@@ -354,7 +424,7 @@ function ExpenseList({ expenses, categories, onUpdated, onDeleted, onFailure }: 
               return (
                 <tr key={e.id} className={confirming ? 'confirming' : undefined}>
                   <td className="sl-date">{formatDate(e.date)}</td>
-                  <td>{e.description}</td>
+                  <td>{describe(e)}</td>
                   <td><CategoryTag name={categoryName(e)} /></td>
                   <td className="sl-amount">{formatEuro(e.amount_cents)}</td>
                   <td className="sl-actions">
@@ -378,8 +448,53 @@ function ExpenseList({ expenses, categories, onUpdated, onDeleted, onFailure }: 
             })}
           </tbody>
         </table>
-      </div>
+      </div>}
     </section>
+  )
+}
+
+/** Capital first letter: "amount, highest first" -> "Amount, highest first" */
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+
+/** Month, category and search filters. On phones also the "Sort by" menu (the list has no headings there).
+ *  A filter that is set gets a black frame, so you can see the list isn't complete. */
+function FilterBar({ expenses, categories, view, filtered, onFilters, onSort, onClear }: {
+  expenses: Expense[]
+  categories: Category[]
+  view: View
+  filtered: boolean
+  onFilters: (change: Partial<Filters>) => void
+  onSort: (sort: View['sort']) => void
+  onClear: () => void
+}) {
+  const f = view.filters
+  const months = monthsOf(expenses)
+  if (f.month && !months.includes(f.month)) months.unshift(f.month) // a chosen month whose expenses were deleted
+  const set = (on: boolean, name: string) => (on ? `${name} is-set` : name)
+  return (
+    <div className="filter-bar">
+      <Field className={set(f.month !== '', 'f-month')} label={t.filterMonth} value={f.month}
+        options={[{ value: '', label: t.allMonths }, ...months.map((m) => ({ value: m, label: formatMonth(m) }))]}
+        onValueChange={(month) => onFilters({ month })} />
+      <Field className={set(f.category !== '', 'f-category')} label={t.filterCategory} value={f.category}
+        options={[
+          { value: '', label: t.allCategories },
+          { value: 'none', label: t.noCategory },
+          ...categories.map((c) => ({ value: String(c.id), label: c.name })),
+        ]}
+        onValueChange={(category) => onFilters({ category })} />
+      <Field className={set(f.search.trim() !== '', 'f-search')} label={t.search} type="search" value={f.search}
+        placeholder={t.searchPlaceholder} onValueChange={(search) => onFilters({ search })} />
+      <Field className="f-sort" label={t.sortBy} value={`${view.sort.key}-${view.sort.direction}`}
+        options={Object.entries(t.order).map(([value, label]) => ({ value, label: capital(label) }))}
+        onValueChange={(value) => {
+          const [key, direction] = value.split('-') as [SortKey, 'asc' | 'desc']
+          onSort({ key, direction })
+        }} />
+      {filtered && (
+        <button type="button" className="text-link clear-filters" onClick={onClear}>{t.clearFilters}</button>
+      )}
+    </div>
   )
 }
 
