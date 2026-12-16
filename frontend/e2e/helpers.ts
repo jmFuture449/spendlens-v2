@@ -24,7 +24,7 @@ export async function openScreen(page: Page, name: 'Summary' | 'Expenses' | 'Imp
 }
 
 /** On the Summary, click ← or → until the given month (e.g. "November 2026") is shown.
- *  The app opens on today's month, so the number of clicks depends on the day the tests run. */
+ *  The app opens on the newest month with expenses (November in the test data), so this is often 0 clicks. */
 export async function goToMonth(page: Page, target: string) {
   const label = page.locator('.month-picker span[aria-live]')
   const wanted = new Date(`1 ${target}`).getTime()

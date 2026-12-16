@@ -60,3 +60,16 @@ test('the month name opens a picker to jump straight to a month', async ({ page 
   await page.getByRole('button', { name: /^Month/ }).click()
   await expect(picker.getByRole('button', { name: 'All months' })).toHaveCount(0)
 })
+
+test('opens on the newest month with expenses and remembers the chosen month', async ({ page }) => {
+  await page.goto('/')
+  // The test data has expenses only in November 2026, so that month opens, not today's month
+  await expect(page.locator('.month-picker span[aria-live]')).toHaveText('November 2026')
+
+  // A chosen month stays when you visit another screen and come back
+  await page.getByRole('button', { name: 'Previous month' }).click()
+  await expect(page.locator('.month-picker span[aria-live]')).toHaveText('October 2026')
+  await openScreen(page, 'Expenses')
+  await openScreen(page, 'Summary')
+  await expect(page.locator('.month-picker span[aria-live]')).toHaveText('October 2026')
+})
