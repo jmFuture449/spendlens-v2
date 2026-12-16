@@ -18,6 +18,7 @@ def test_starter_categories_exist(client):
         "Groceries", "Rent", "Transport", "Eating out", "Leisure", "Health", "Other",
         # added 2026-12-16 (Jacqueline decided), so fewer expenses end up in "Other"
         "Clothing", "Insurance", "Phone & internet", "Savings & investments",
+        "Drugstore",  # added later on 2026-12-16
     }
 
 

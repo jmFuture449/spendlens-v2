@@ -111,7 +111,7 @@ def test_answers_are_limited_to_the_category_list(client, fake):
     allowed = schema["properties"]["results"]["items"]["properties"]["category"]["enum"]
     assert sorted(allowed) == sorted([
         "Groceries", "Rent", "Transport", "Eating out", "Leisure", "Health", "Other",
-        "Clothing", "Insurance", "Phone & internet", "Savings & investments", "unsure",
+        "Clothing", "Drugstore", "Insurance", "Phone & internet", "Savings & investments", "unsure",
     ])
 
 
@@ -326,12 +326,52 @@ PAYMENT_SERVICE_PAYEES = [
 @pytest.mark.parametrize("payee", PAYMENT_SERVICE_PAYEES)
 def test_payment_services_are_not_sent_to_the_ai(client, fake, payee):
     fake.answers = {"Kino Beispiel": "Leisure"}
-    result = import_text(client, [f'2026-12-01,12.00,"{payee}",', "2026-12-02,9.99,Kino Beispiel,"])  # quotes: some names have a comma
+    import_text(client, [f'2026-12-01,12.00,"{payee}",', "2026-12-02,9.99,Kino Beispiel,"])  # quotes: some names have a comma
 
     assert [p for _, p in payee_lines(fake.prompts[0])] == ["Kino Beispiel"]
+
+
+@pytest.mark.parametrize("payee", ["PayPal Europe S.a.r.l. et Cie S.C.A", "Klarna Bank AB"])
+def test_paypal_and_klarna_without_shop_stay_uncategorized(client, fake, payee):
+    fake.answers = {"Kino Beispiel": "Leisure"}
+    result = import_text(client, [f"2026-12-01,12.00,{payee},", "2026-12-02,9.99,Kino Beispiel,"])
+
     assert category_names(client)[payee] is None
-    assert result["categorized"] == 1
     assert result["uncategorized"] == 1
+
+
+# Amazon: the bank file never says what was bought. In Jacqueline's household it is
+# mostly leisure or hobby shopping, so Amazon gets Leisure as a fixed default
+# (Jacqueline decided, 2026-12-16), without asking the AI.
+
+@pytest.mark.parametrize("payee", ["AMAZON PAYMENTS EUROPE S.C.A.", "AMAZON EU S.A R.L., NIEDERLASSUNG DEUTSCHLAND"])
+def test_amazon_defaults_to_leisure(client, fake, payee):
+    result = import_text(client, [f'2026-12-01,12.00,"{payee}",'])
+
+    assert category_names(client)[payee] == "Leisure"
+    assert fake.prompts == []
+    assert result["categorized"] == 1
+    assert result["uncategorized"] == 0
+    assert result["ai_status"] == "not_needed"
+
+
+def test_amazon_default_works_without_a_key(client):
+    result = import_text(client, ["2026-12-01,12.00,AMAZON PAYMENTS EUROPE S.C.A.,"])
+
+    assert category_names(client)["AMAZON PAYMENTS EUROPE S.C.A."] == "Leisure"
+    assert result["categorized"] == 1
+
+
+def test_a_corrected_amazon_payment_is_not_reused(client, fake):
+    categories = {c["name"]: c["id"] for c in client.get("/categories").json()}
+    client.post("/expenses", json={
+        "date": "2026-11-01", "amount_cents": 1200,
+        "description": "AMAZON PAYMENTS EUROPE S.C.A.", "category_id": categories["Drugstore"],
+    })
+    import_text(client, ["2026-12-01,40.00,AMAZON PAYMENTS EUROPE S.C.A.,"])
+
+    new = [e for e in stored(client) if e["date"] == "2026-12-01"][0]
+    assert new["category_id"] == categories["Leisure"]  # the default, not the one correction
 
 
 def test_only_payment_services_means_no_request(client, fake):
