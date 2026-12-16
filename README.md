@@ -97,7 +97,7 @@ date,amount,description,category
 - **date:** `2026-11-03` or the German `03.11.2026`. Unclear dates like `11/03/2026` are refused.
 - **amount:** in euros, positive, with a dot (`12.50`) or the German comma (`12,50`, `1.234,56`). In a comma-separated file, put comma amounts in quotes: `"12,50"`.
 - **description:** any text.
-- **category** (optional): one of Groceries, Rent, Transport, Eating out, Leisure, Health, Other. Leave it empty for "uncategorized".
+- **category** (optional): one of Groceries, Rent, Transport, Eating out, Leisure, Health, Clothing, Insurance, Phone & internet, Savings & investments, Other. Leave it empty for "uncategorized".
 
 The importer also understands `;` as separator, files saved by Excel (UTF-8 with BOM) and older German bank exports (Windows-1252), and it ignores extra columns. The full list of tested cases is in [backend/tests/fixtures/README.md](backend/tests/fixtures/README.md).
 
@@ -106,7 +106,7 @@ The importer also understands `;` as separator, files saved by Excel (UTF-8 with
 In ING online banking, open the account's transactions (Umsatzanzeige), pick the period and click **Exportieren** at the bottom. Upload the file as it is, without editing it.
 
 - The account information at the top of the file (IBAN, names, balance) is skipped and never saved.
-- From each row SpendLens keeps only the date (`Buchung`), the payee (`Auftraggeber/Empfänger`, or `Buchungstext` if there is no payee) and the amount (`Betrag`). The purpose text and reference are ignored.
+- From each row SpendLens keeps only the date (`Buchung`), the payee (`Auftraggeber/Empfänger`, or `Buchungstext` if there is no payee) and the amount (`Betrag`). The purpose text and reference are ignored, with one exception: for PayPal payments the shop is taken from the purpose text ("…, Ihr Einkauf bei Zalando SE"), and the description becomes `PayPal: Zalando SE`.
 - Minus amounts are expenses and are saved as positive amounts. Income and refunds (no minus) are skipped and listed separately, not as errors.
 - The file has no categories: SpendLens sorts the rows automatically (see below), the rest stay "Uncategorized".
 - Both export variants work, with or without the balance column. **Tip:** tick the option to leave out the balance when exporting: less personal data in the file, same result.
@@ -118,6 +118,8 @@ New expenses that arrive without a category are sorted automatically during the 
 
 1. **Earlier choices first:** if an expense with the same payee already has a category (capitals don't matter), the new one gets the category of the most recent one. So when you correct a category by hand, the next import uses your choice.
 2. **Then the AI:** the remaining payees go to Google's Gemini API (free tier, model `gemini-3.5-flash-lite`) in one request. The AI may only answer with one of the categories, or "unsure"; unsure rows stay "Uncategorized".
+
+**Payment services** (PayPal without a shop name, Amazon, Klarna) say nothing about what was bought, so they are never sorted automatically: they stay "Uncategorized" for you to decide, and a correction is not copied to other payments of the same service.
 
 The Import screen says how many expenses were sorted. You can change any category on the Expenses screen.
 
@@ -137,7 +139,7 @@ Without a key, or when the AI can't be reached, the import works as before and t
 
 Run these from the project folder.
 
-**Backend tests** (167 tests with pytest, mostly the CSV importer's edge cases, ING exports and the automatic categories included):
+**Backend tests** (182 tests with pytest, mostly the CSV importer's edge cases, ING exports and the automatic categories included):
 
 ```cmd
 npm test
@@ -203,7 +205,7 @@ spendlens-v2/
 | POST | `/import` | Upload a CSV file (own format or ING export); returns how many rows were imported, plus a message for each rejected or skipped row, and how many new expenses were categorized automatically |
 | GET | `/summary/{month}` | Totals per category and over-budget flags, e.g. `/summary/2026-11` |
 | PUT | `/budgets/{month}/{category_id}` | Set a category's budget for a month, e.g. `/budgets/2026-11/1` |
-| GET | `/categories` | The seven categories |
+| GET | `/categories` | The eleven categories |
 
 ## Not included
 
