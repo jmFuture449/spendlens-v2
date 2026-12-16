@@ -4,6 +4,7 @@ import { ExpensesScreen } from './screens/ExpensesScreen'
 import { ImportScreen } from './screens/ImportScreen'
 import { SummaryScreen } from './screens/SummaryScreen'
 import { texts, type ScreenId } from './texts'
+import { mayLeave } from './unsavedChanges'
 
 // The whole app: the frame (Shell) plus the screen that is open.
 // No router library (PLAN.md): which screen is open is just a piece of state.
@@ -15,11 +16,16 @@ function App() {
     document.title = `${texts.screens[screen].nav} – ${texts.appName}`
   }, [screen])
 
+  // Switching screens asks first if budgets are typed but not saved (unsavedChanges.ts)
+  const open = (next: ScreenId) => {
+    if (next !== screen && mayLeave()) setScreen(next)
+  }
+
   return (
-    <Shell active={screen} onSelect={setScreen}>
-      {screen === 'summary' && <SummaryScreen onNavigate={setScreen} />}
-      {screen === 'expenses' && <ExpensesScreen onNavigate={setScreen} />}
-      {screen === 'import' && <ImportScreen onNavigate={setScreen} />}
+    <Shell active={screen} onSelect={open}>
+      {screen === 'summary' && <SummaryScreen onNavigate={open} />}
+      {screen === 'expenses' && <ExpensesScreen onNavigate={open} />}
+      {screen === 'import' && <ImportScreen onNavigate={open} />}
     </Shell>
   )
 }
