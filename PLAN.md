@@ -22,6 +22,7 @@ Expense and budget management app for the AI Engineering training final project.
 
 ### Out of scope
 Login / user accounts, CLI, router library, charts, UI component library, Docker, deployment, n8n workflow.
+**Note (2026-12-16):** Jacqueline's tutor asked for the project to be hosted (suggested: GitHub Actions). That changes "deployment" above; what exactly gets hosted is still open, and Jacqueline set it aside until the AI categorization works. A hosted version must only ever hold made-up sample data, because SpendLens has no login.
 
 ### Ideas for later (phase 7 picks from these; the rest stay outside the 24 h)
 - **PDF statement import:** upload a bank statement PDF, turn its transaction table into rows, then hand them to the existing CSV importer logic. Needs a PDF library (e.g. `pdfplumber`); every bank's layout differs, so it's too big for the buffer. Things seen in Jacqueline's bank PDF: two dates per row (booking + value date), expenses as negative amounts with a decimal comma (`-13,05`), descriptions spread over several lines with card numbers and reference numbers.
@@ -37,6 +38,7 @@ Login / user accounts, CLI, router library, charts, UI component library, Docker
 - **Tooltips for extra detail:** hovering (or keyboard-focusing) a key figure or bar shows more, e.g. "93 % of 350,00 € used". Only as an extra: labels stay on screen, because phones have no hover, and numbers without labels are hard to understand. Tooltips must also work with the keyboard and screen readers.
 - **Dashboard page with charts:** a 4th screen with visuals. Most useful first: spending per month over time (a trend the table can't show), then spending per category as horizontal bars (easier to compare than a pie chart with 8 slices). Needs data for several months (several `GET /summary` calls or a new backend function in `reports.py`). Fits together with the insight panel idea.
 - **Dark mode:** a dark version of the interface, switchable or following the system setting. The design system's colours are named by role (`paper`, `ink`, `night` …), so this is mostly a second set of colour values plus a switch.
+- **Local AI model (Ollama)** (noted 2026-12-16): run the AI categorization on a model on your own computer, so payee names never leave it. Free, but needs a 2–5 GB model and 4–6 GB free RAM, is slower without a graphics card, and can't run on free hosting. Jacqueline decided against it for now (too much work for a small task).
 - **German version:** the interface is English for now, like the code, API and importer messages (Jacqueline decided, 2026-12-11). A German version needs all UI texts in one place (e.g. one file of texts per language), German category labels and a language switch; the database keeps the English category names.
 - **Insight panel:** the design system's dark `InsightCard` with one fact and one tip, e.g. "Your expenses rose by 3,7 % compared with October." Needs a month-to-month comparison, which the backend doesn't offer yet (new function in `reports.py`, or two `/summary` calls).
 - **"Last import" time:** the sidebar footer "Last import · 11.12.2026, 14:32". Needs the import time stored somewhere; the database has no such field yet.
@@ -95,7 +97,7 @@ budgets:     id, category_id, month ('YYYY-MM'), limit_cents
 ```
 GET/POST        /expenses
 PUT/DELETE      /expenses/{id}
-POST            /import                       (CSV upload -> {imported, errors[]})
+POST            /import                       (CSV upload -> {imported, errors[], categorized, uncategorized, ai_status})
 GET             /summary/{month}              (totals per category + over-budget flags)
 PUT             /budgets/{month}/{category_id}   (e.g. /budgets/2026-11/1)
 GET             /categories
@@ -140,8 +142,15 @@ Added 2026-12-15 (Jacqueline decided). Phases 1–5 took 12.5 of the planned 20 
      - **Documentation:** the README and the Import screen both say which two formats work.
      - **Plus amounts** (income, refunds) in ING files are skipped and shown as a neutral count, like "already imported", not as errors: SpendLens only tracks expenses.
      - Test files use made-up names and IBANs only.
-     *Done when:* an ING export imports without editing, account information is not stored, our own format still imports as before, the edge-case tests pass, README and Import screen name both formats. **Status:** built 2026-12-15, all of this met; waiting for Jacqueline's check with her real export.
-  2. **AI categorization** (Jacqueline decided, 2026-12-15; the training's "advanced feature" option "automatic categorization of new expenses using an AI API"): uncategorized expenses get a category from the existing list, suggested by an AI API. Rules in "Stretch: AI categorization" below. Sends the payee and amount, never the full ING purpose text. Runs **automatically on import** (Jacqueline decided, 2026-12-15). Still open: which AI provider and model, and the new library this needs (Jacqueline's OK required). The API key goes in `.env` (in `.gitignore`).
+     *Done when:* an ING export imports without editing, account information is not stored, our own format still imports as before, the edge-case tests pass, README and Import screen name both formats. **Status:** built 2026-12-15, all of this met; checked by Jacqueline with her real October export (46 imported, 3 income skipped, second import skipped everything).
+  2. **AI categorization** (Jacqueline decided, 2026-12-15; the training's "advanced feature" option "automatic categorization of new expenses using an AI API"): uncategorized expenses get a category from the existing list, suggested by an AI API. Rules in "Stretch: AI categorization" below. Sends the payee and amount, never the full ING purpose text. Runs **automatically on import** (Jacqueline decided, 2026-12-15). Decided 2026-12-16 (Jacqueline):
+     - **Must be free:** no paid tokens, no local model. So: **Google's Gemini API, free tier**, model `gemini-3.8-flash` (free and "Stable" on Google's model page, 2026-12-16), through the Interactions API with `store: false`. In the EEA (Germany) Google's terms apply the paid-tier data rules to the free tier too, so the data isn't used to improve Google's products.
+     - **No new library:** the backend calls the API with Python's built-in `urllib`.
+     - **The key never enters the project:** Jacqueline creates it in Google AI Studio and stores it as a Windows user environment variable `GEMINI_API_KEY` (`setx`). Not in `.env`, not in git. The tests and browser tests remove it, so they never call the API.
+     - **Remember earlier choices first:** a new expense whose payee (capitals ignored) already has a categorized expense gets the category of the most recent one, without asking the AI. Corrections made by hand therefore win next time.
+     - **One request per import** for the rest: each payee once, with one amount, numbered. The answer must be a category from the list or `unsure`; `unsure`, unknown categories or numbers are ignored. A broken answer, an error or a 20 s timeout leaves the rows Uncategorized.
+     - Only rows of the current import that came **without** a category are touched; rows with a category from the file stay as they are. Expenses imported before are not re-sorted.
+     - **Import screen:** one line under the counts, e.g. "Categories set automatically for 40 of 46 new expenses; 6 stay Uncategorized", or a grey line when there's no key or the AI couldn't be reached.
      *Done when:* imported uncategorized expenses get a category from the list, manual correction still works, without an API key or on an API error they stay "Uncategorized", tests pass with the API mocked.
 
 ---
@@ -173,6 +182,8 @@ Document which cases the AI-generated code got wrong at first. That makes good m
 ---
 
 ## Stretch: AI categorization
+
+Now built as phase 7, feature 2 (see above for the decisions of 2026-12-16).
 
 - Send description + amount; ask for **one category from the existing list** (structured output, so it can't invent categories).
 - Manual correction always possible.

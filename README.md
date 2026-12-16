@@ -108,15 +108,36 @@ In ING online banking, open the account's transactions (Umsatzanzeige), pick the
 - The account information at the top of the file (IBAN, names, balance) is skipped and never saved.
 - From each row SpendLens keeps only the date (`Buchung`), the payee (`Auftraggeber/Empfänger`, or `Buchungstext` if there is no payee) and the amount (`Betrag`). The purpose text and reference are ignored.
 - Minus amounts are expenses and are saved as positive amounts. Income and refunds (no minus) are skipped and listed separately, not as errors.
-- Imported rows have no category yet ("Uncategorized").
+- The file has no categories: SpendLens sorts the rows automatically (see below), the rest stay "Uncategorized".
 - Both export variants work, with or without the balance column. **Tip:** tick the option to leave out the balance when exporting: less personal data in the file, same result.
 - Error messages count real file lines, so "Row 15" is line 15 in a text editor.
+
+## Automatic categories (AI)
+
+New expenses that arrive without a category are sorted automatically during the import:
+
+1. **Earlier choices first:** if an expense with the same payee already has a category (capitals don't matter), the new one gets the category of the most recent one. So when you correct a category by hand, the next import uses your choice.
+2. **Then the AI:** the remaining payees go to Google's Gemini API (free tier, model `gemini-3.8-flash`) in one request. The AI may only answer with one of the categories, or "unsure"; unsure rows stay "Uncategorized".
+
+The Import screen says how many expenses were sorted. You can change any category on the Expenses screen.
+
+**What is sent:** only the payee and the amount of each new uncategorized expense, e.g. `REWE Markt GmbH | 23.45 EUR`. No dates, purpose texts, IBANs or names from the top of the bank file. Google doesn't store the request (`store: false`), and in the EEA (Germany) its terms apply the paid-tier data rules to the free tier, so the data isn't used to improve Google's products.
+
+**Turning it on:** create a free API key in [Google AI Studio](https://aistudio.google.com/apikey) (Google account needed, no credit card), then save it as a Windows user environment variable:
+
+```cmd
+setx GEMINI_API_KEY "your-key-here"
+```
+
+Close the terminal and start `npm run backend` in a **new** one (`setx` only applies to newly opened terminals). The key is never stored in the project.
+
+Without a key, or when the AI can't be reached, the import works as before and the rows stay "Uncategorized". The tests never use the key or the internet: the backend tests replace the AI with a fake answer, and the browser tests remove the key.
 
 ## Tests
 
 Run these from the project folder.
 
-**Backend tests** (139 tests with pytest, mostly the CSV importer's edge cases, ING exports included):
+**Backend tests** (167 tests with pytest, mostly the CSV importer's edge cases, ING exports and the automatic categories included):
 
 ```cmd
 npm test
@@ -159,6 +180,7 @@ spendlens-v2/
       db.py         # database tables and queries
       models.py     # the shape of an expense, with validation
       importer.py   # reads CSV files (own format or ING export): valid rows plus a list of row errors
+      categorizer.py # sorts new uncategorized expenses: earlier choices, then the Gemini API
       reports.py    # monthly summary and over-budget checks
     tests/          # pytest tests, test CSV files, the browser-test backend
   frontend/
@@ -178,7 +200,7 @@ spendlens-v2/
 |---|---|---|
 | GET, POST | `/expenses` | List all expenses, add one |
 | PUT, DELETE | `/expenses/{id}` | Change or delete one expense |
-| POST | `/import` | Upload a CSV file (own format or ING export); returns how many rows were imported, plus a message for each rejected or skipped row |
+| POST | `/import` | Upload a CSV file (own format or ING export); returns how many rows were imported, plus a message for each rejected or skipped row, and how many new expenses were categorized automatically |
 | GET | `/summary/{month}` | Totals per category and over-budget flags, e.g. `/summary/2026-11` |
 | PUT | `/budgets/{month}/{category_id}` | Set a category's budget for a month, e.g. `/budgets/2026-11/1` |
 | GET | `/categories` | The seven categories |
