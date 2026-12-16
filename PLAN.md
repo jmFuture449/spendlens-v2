@@ -22,7 +22,7 @@ Expense and budget management app for the AI Engineering training final project.
 
 ### Out of scope
 Login / user accounts, CLI, router library, charts, UI component library, Docker, deployment, n8n workflow.
-**Note (2026-12-16):** Jacqueline's tutor asked for the project to be hosted (suggested: GitHub Actions). That changes "deployment" above; what exactly gets hosted is still open, and Jacqueline set it aside until the AI categorization works. A hosted version must only ever hold made-up sample data, because SpendLens has no login.
+**Note (2026-12-16):** Jacqueline's tutor asked for the project to be hosted (suggested: GitHub Actions). That changes "deployment" above; what exactly gets hosted is still open, and Jacqueline set it aside until the AI categorization works. A hosted version must only ever hold made-up sample data, because SpendLens has no login. **Planned as phase 8** (Jacqueline decided, 2026-12-16), on its own branch after phases 6 and 7 are merged.
 
 ### Ideas for later (phase 7 picks from these; the rest stay outside the 24 h)
 - **PDF statement import:** upload a bank statement PDF, turn its transaction table into rows, then hand them to the existing CSV importer logic. Needs a PDF library (e.g. `pdfplumber`); every bank's layout differs, so it's too big for the buffer. Things seen in Jacqueline's bank PDF: two dates per row (booking + value date), expenses as negative amounts with a decimal comma (`-13,05`), descriptions spread over several lines with card numbers and reference numbers.
@@ -116,8 +116,8 @@ The budget path takes the category's id, not its name (Jacqueline decided, 2026-
 | 3 | Backend: CSV import + edge-case tests | 5 | Broken CSVs import valid rows and return row-level errors | ☑ |
 | 4 | Backend: monthly summary + budgets + alerts | 2 | `GET /summary/2026-11` returns totals and over-budget flags | ☑ |
 | 5 | Frontend: 3 screens | 7 | Everything can be demoed in the browser | ☑ |
-| 6 | Buffer, README, presentation prep; Playwright browser tests (~1.5 h, added 2026-12-14) | 4 | `npm run e2e` passes; README explains setup and use | ☐ |
-| 7 | Extra features (added 2026-12-15, chosen later from "Ideas for later" or the stretch goal) | ≤ 7.5 | The chosen features work in the browser, have tests, `npm test` and `npm run e2e` pass, README updated | ☐ |
+| 6 | Buffer, README, presentation prep; Playwright browser tests (~1.5 h, added 2026-12-14) | 4 | `npm run e2e` passes; README explains setup and use | ☑ |
+| 7 | Extra features (added 2026-12-15, chosen later from "Ideas for later" or the stretch goal) | ≤ 7.5 | The chosen features work in the browser, have tests, `npm test` and `npm run e2e` pass, README updated | ☑ |
 |   | **Total** | **24** | Phase 7 only uses time saved in phases 1–5 | |
 
 **Finish and test the backend (phases 2–4) before writing any React.**
@@ -177,7 +177,7 @@ Added 2026-12-15 (Jacqueline decided). Phases 1–5 took 12.5 of the planned 20 
 
 ## Frontend screens (simple tabs, no routing)
 
-1. **Monthly summary** – month picker (← → step one month; the month name opens a month and year picker; opens on the newest month with expenses and keeps the chosen month while the app is open), totals per category, budget input per category, over-budget in red (opens first)
+1. **Monthly summary** – month picker (← → step one month; the month name opens a month and year picker; opens on the newest month with expenses and keeps the chosen month while the app is open), totals per category, budgets per category ("Edit budgets" turns them into fields, Save / Cancel), over-budget in red (opens first)
 2. **Expenses** – table with edit/delete + "add expense" form; filters (month or year, category, search) and sortable columns
 3. **Import** – file upload -> "12 imported, 3 rejected" + list of rejected rows with reasons
 
@@ -233,3 +233,4 @@ Now built as phase 7, feature 2 (see above for the decisions of 2026-12-16).
 | 2026-12-16 | 7 – Extra features | 1.5 | AI categorization, second part: real test (model switch to `gemini-3.5-flash-lite`), payment services stay Uncategorized, PayPal shop names, 5 new categories (incl. Drugstore) with colours in app and design system, Amazon default Leisure, one-time re-sorts of the real database. Phase 7 so far 3.5 of at most 7.5 h. |
 | 2026-12-16 | 7 – Extra features | 1.5 | Sorting and filtering the expense list (month, category, search, sortable headings, totals line), month and year picker on Summary and Expenses (also in the design system), Summary opens on the newest month with expenses and remembers the chosen month; dropdown and filter-layout fixes after Jacqueline's check. Phase 7 so far 5 of at most 7.5 h. |
 | 2026-12-16 | 7 – Extra features | 1.5 | Budget edit mode (Edit / Save / Cancel, asks before leaving with unsaved changes), new category Utilities taken out of Rent (colour copper after slate looked too close to Transport, also in the design system, 5 real rows moved), consistency-check fixes. Phase 7 total 6.5 of 7.5 h (Jacqueline decided the hours). |
+| 2026-12-16 | 6 – Buffer, README, presentation prep | 0.5 | Logged after phase 7 (Jacqueline decided the hours): Playwright tests, README, consistency-check skill. Presentation prep = a short demo order in the README, since the tutor only wants to see the app and how it was built. Total so far: 19.5 of 24 h. |
