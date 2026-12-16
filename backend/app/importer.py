@@ -18,7 +18,7 @@ from datetime import date
 
 from pydantic import ValidationError
 
-from app import db
+from app import categorizer, db
 from app.models import ExpenseIn
 
 REQUIRED_COLUMNS = ["date", "amount", "description"]  # "category" is optional
@@ -328,7 +328,8 @@ def _row_number(message: str) -> int:
 def import_csv(conn: sqlite3.Connection, data: bytes) -> dict:
     """Parse the file, skip expenses that already exist, store the rest.
 
-    Returns {"imported": <number>, "errors": [<messages, sorted by row>]}.
+    Returns {"imported": <number>, "errors": [<messages, sorted by row>],
+    "categorized", "uncategorized", "ai_status"} (see categorizer.py).
     """
     categories = {c.name: c.id for c in db.list_categories(conn)}
     valid_rows, errors = parse_csv(data, categories)
@@ -338,7 +339,7 @@ def import_csv(conn: sqlite3.Connection, data: bytes) -> dict:
     # skips everything that is already there.
     already_there = [db.expense_exists(conn, expense) for _, expense in valid_rows]
 
-    imported = 0
+    imported = []
     for (row_number, expense), exists in zip(valid_rows, already_there):
         if exists:
             amount = f"{expense.amount_cents // 100}.{expense.amount_cents % 100:02d}"
@@ -347,7 +348,15 @@ def import_csv(conn: sqlite3.Connection, data: bytes) -> dict:
                 f"({expense.date}, {amount}, {expense.description})"
             )
         else:
-            db.create_expense(conn, expense, source="csv")
-            imported += 1
+            imported.append(db.create_expense(conn, expense, source="csv"))
 
-    return {"imported": imported, "errors": sorted(errors, key=_row_number)}
+    # Give the new expenses without a category one (earlier choices, then the AI).
+    ai = categorizer.categorize(conn, imported)
+
+    return {
+        "imported": len(imported),
+        "errors": sorted(errors, key=_row_number),
+        "categorized": ai.categorized,
+        "uncategorized": ai.uncategorized,
+        "ai_status": ai.ai_status,
+    }

@@ -111,6 +111,30 @@ def expense_exists(conn: sqlite3.Connection, data: ExpenseIn) -> bool:
     return row is not None
 
 
+def last_category_for(conn: sqlite3.Connection, description: str) -> int | None:
+    """The category of the most recent (by date) categorized expense with this description.
+
+    Capitals don't matter ("REWE" = "Rewe"). Compared in Python, because SQLite's lower()
+    ignores umlauts. Used by the AI categorization to reuse earlier choices.
+    """
+    wanted = description.casefold()
+    rows = conn.execute(
+        "SELECT description, category_id FROM expenses WHERE category_id IS NOT NULL "
+        "ORDER BY date DESC, id DESC"
+    )
+    for row in rows:
+        if row["description"].casefold() == wanted:
+            return row["category_id"]
+    return None
+
+
+def set_category(conn: sqlite3.Connection, expense_id: int, category_id: int) -> None:
+    """Give one expense a category (used by the AI categorization after an import)."""
+    _check_category(conn, category_id)
+    conn.execute("UPDATE expenses SET category_id = ? WHERE id = ?", (category_id, expense_id))
+    conn.commit()
+
+
 def update_expense(conn: sqlite3.Connection, expense_id: int, data: ExpenseIn) -> Expense | None:
     """Replace an expense's fields. Returns None if the expense doesn't exist."""
     _check_category(conn, data.category_id)

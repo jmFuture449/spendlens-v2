@@ -12,7 +12,7 @@ import json
 import pytest
 
 from app.importer import parse_csv
-from test_import_api import FIXTURES, error_rows, stored, upload
+from test_import_api import FIXTURES, counts, error_rows, stored, upload
 
 CATEGORIES = {"Groceries": 1, "Other": 7}
 
@@ -125,7 +125,7 @@ def test_other_currency_is_named_in_the_error(client):
 
 
 def test_ing_header_only_file(client):
-    assert upload(client, "ing_header_only.csv") == {"imported": 0, "errors": []}
+    assert counts(upload(client, "ing_header_only.csv")) == {"imported": 0, "errors": []}
 
 
 # --- Importing again, other encodings -------------------------------------------

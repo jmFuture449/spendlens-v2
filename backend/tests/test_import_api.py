@@ -23,6 +23,11 @@ def upload(client, filename: str) -> dict:
     return response.json()
 
 
+def counts(result: dict) -> dict:
+    """Only the import part of the answer (the AI categorization fields are tested in test_categorizer.py)."""
+    return {"imported": result["imported"], "errors": result["errors"]}
+
+
 def error_rows(result: dict) -> list[int]:
     """The row numbers from messages like 'Row 7: invalid date ...'."""
     numbers = []
@@ -55,7 +60,7 @@ def category_ids(client) -> dict[str, int]:
 def test_monthly_statement_imports_every_row(client, filename, count):
     result = upload(client, filename)
 
-    assert result == {"imported": count, "errors": []}
+    assert counts(result) == {"imported": count, "errors": []}
     assert len(stored(client)) == count
 
 
@@ -103,7 +108,7 @@ def test_amounts(client):
 def test_special_characters_survive(client):
     result = upload(client, "special_characters.csv")
 
-    assert result == {"imported": 5, "errors": []}
+    assert counts(result) == {"imported": 5, "errors": []}
     assert [e["description"] for e in stored(client)] == [
         "Bäckerei Müller",
         "Pizza, Pasta & Wein",
@@ -116,14 +121,14 @@ def test_special_characters_survive(client):
 def test_utf8_with_bom(client):
     result = upload(client, "utf8_bom.csv")
 
-    assert result == {"imported": 2, "errors": []}
+    assert counts(result) == {"imported": 2, "errors": []}
     assert stored(client)[0]["description"] == "Bäckerei Müller"
 
 
 def test_windows_1252_encoding(client):
     result = upload(client, "latin1_windows1252.csv")
 
-    assert result == {"imported": 3, "errors": []}
+    assert counts(result) == {"imported": 3, "errors": []}
     assert [e["description"] for e in stored(client)] == [
         "Bäckerei Müller",
         "Blumenladen Größe",   # not "GrÃ¶ÃŸe"
@@ -134,7 +139,7 @@ def test_windows_1252_encoding(client):
 def test_semicolon_german_format(client):
     result = upload(client, "semicolon_german.csv")
 
-    assert result == {"imported": 3, "errors": []}
+    assert counts(result) == {"imported": 3, "errors": []}
     expenses = stored(client)
     assert [e["date"] for e in expenses] == ["2026-11-03", "2026-11-04", "2026-11-05"]
     assert [e["amount_cents"] for e in expenses] == [1250, 123456, 5800]
@@ -150,11 +155,11 @@ def test_missing_header_rejects_the_whole_file(client):
 
 
 def test_extra_columns_are_ignored(client):
-    assert upload(client, "extra_columns.csv") == {"imported": 2, "errors": []}
+    assert counts(upload(client, "extra_columns.csv")) == {"imported": 2, "errors": []}
 
 
 def test_columns_found_by_name(client):
-    assert upload(client, "columns_reordered.csv") == {"imported": 1, "errors": []}
+    assert counts(upload(client, "columns_reordered.csv")) == {"imported": 1, "errors": []}
     expense = stored(client)[0]
     assert expense["date"] == "2026-11-03"
     assert expense["amount_cents"] == 1250
@@ -172,7 +177,7 @@ def test_wrong_column_count(client):
 
 
 def test_blank_lines_are_skipped_silently(client):
-    assert upload(client, "blank_lines.csv") == {"imported": 2, "errors": []}
+    assert counts(upload(client, "blank_lines.csv")) == {"imported": 2, "errors": []}
 
 
 def test_unknown_category(client):
@@ -186,7 +191,7 @@ def test_unknown_category(client):
 
 
 def test_header_only_file(client):
-    assert upload(client, "header_only.csv") == {"imported": 0, "errors": []}
+    assert counts(upload(client, "header_only.csv")) == {"imported": 0, "errors": []}
 
 
 def test_empty_file(client):
@@ -207,7 +212,7 @@ def test_mixed_demo_file(client):
 
 def test_same_row_twice_in_one_file_is_imported_twice(client):
     # Could be two real coffees on the same day.
-    assert upload(client, "duplicates.csv") == {"imported": 3, "errors": []}
+    assert counts(upload(client, "duplicates.csv")) == {"imported": 3, "errors": []}
 
 
 def test_importing_the_same_file_again_skips_every_row(client):

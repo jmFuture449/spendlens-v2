@@ -1,0 +1,191 @@
+"""AI categorization of newly imported expenses (phase 7, feature 2).
+
+For every new expense that arrives without a category:
+1. Memory: if an earlier expense with the same payee (description) has a category, reuse
+   the most recent one. No AI needed, and your own corrections win over time.
+2. AI: the rest goes to Google's Gemini API (free tier) in ONE request: payee and amount
+   only, nothing else from the bank file. The answer must use a fixed list (the categories
+   plus "unsure"); anything else is ignored, so the AI can never invent a category.
+
+Without a key (environment variable GEMINI_API_KEY), or when the API fails, the expenses
+simply stay Uncategorized: the import itself never fails because of the AI.
+
+The HTTP call uses Python's built-in urllib, so no extra library is needed.
+"""
+
+import json
+import logging
+import os
+import sqlite3
+import urllib.error
+import urllib.request
+from dataclasses import dataclass
+
+from app import db
+from app.models import Expense
+
+log = logging.getLogger(__name__)
+
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
+GEMINI_MODEL = "gemini-3.8-flash"  # free on the free tier, "Stable" (checked 2026-12-16)
+TIMEOUT_SECONDS = 20
+UNSURE = "unsure"
+
+# Short hints so the AI knows what each starter category means.
+HINTS = {
+    "Groceries": "supermarkets, bakeries, drugstores",
+    "Rent": "rent and housing costs",
+    "Transport": "public transport, train, taxi, fuel, car sharing",
+    "Eating out": "restaurants, cafés, takeaway, food delivery",
+    "Leisure": "cinema, streaming, sports, hobbies, travel",
+    "Health": "pharmacy, doctor, physiotherapy",
+    "Other": "anything that clearly fits none of the other categories",
+}
+
+
+@dataclass
+class CategorizeResult:
+    categorized: int    # new expenses that got a category (memory + AI)
+    uncategorized: int  # new expenses that are still without a category
+    ai_status: str      # "ok", "no_key", "failed" or "not_needed" (nothing left to ask)
+
+
+def categorize(conn: sqlite3.Connection, expenses: list[Expense]) -> CategorizeResult:
+    """Give the uncategorized expenses of one import a category where possible."""
+    todo = [e for e in expenses if e.category_id is None]
+    categorized = 0
+
+    # Step 1: memory.
+    ask: list[Expense] = []
+    for expense in todo:
+        earlier = db.last_category_for(conn, expense.description)
+        if earlier is None:
+            ask.append(expense)
+        else:
+            db.set_category(conn, expense.id, earlier)
+            categorized += 1
+
+    if not ask:
+        return CategorizeResult(categorized, 0, "not_needed")
+
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return CategorizeResult(categorized, len(ask), "no_key")
+
+    # Step 2: one request. Same payee (any capitals) is asked once, with its first amount.
+    payees: dict[str, list[Expense]] = {}
+    for expense in ask:
+        payees.setdefault(expense.description.casefold(), []).append(expense)
+    groups = list(payees.values())
+
+    categories = {c.name: c.id for c in db.list_categories(conn)}
+    try:
+        answer = _ask_gemini(_prompt(groups, categories), _schema(categories), api_key)
+        chosen = _read_answer(answer, len(groups), categories)
+    except Exception as error:  # noqa: BLE001 - whatever goes wrong, the import must survive
+        log.warning("AI categorization failed: %s: %s", type(error).__name__, error)
+        return CategorizeResult(categorized, len(ask), "failed")
+
+    for number, category_id in chosen.items():
+        for expense in groups[number - 1]:
+            db.set_category(conn, expense.id, category_id)
+            categorized += 1
+    still_open = len(ask) - sum(len(groups[n - 1]) for n in chosen)
+    return CategorizeResult(categorized, still_open, "ok")
+
+
+def _prompt(groups: list[list[Expense]], categories: dict[str, int]) -> str:
+    """The question for the AI: the category list, then one numbered line per payee."""
+    category_lines = [f"- {name}: {HINTS[name]}" if name in HINTS else f"- {name}" for name in categories]
+    payment_lines = []
+    for number, group in enumerate(groups, start=1):
+        first = group[0]
+        euros = f"{first.amount_cents // 100}.{first.amount_cents % 100:02d}"
+        payment_lines.append(f"{number}. {first.description} | {euros} EUR")
+    return "\n".join([
+        "You sort bank card payments and direct debits of a private person in Germany into spending categories.",
+        "For each numbered payment (payee | amount), choose exactly one category from this list:",
+        *category_lines,
+        f'If you are not sure, answer "{UNSURE}". Do not guess.',
+        "Answer with one result per payment, using its number as i.",
+        "",
+        "Payments:",
+        *payment_lines,
+    ])
+
+
+def _schema(categories: dict[str, int]) -> dict:
+    """The answer shape the API must follow: only listed categories or 'unsure'."""
+    return {
+        "type": "object",
+        "properties": {
+            "results": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "i": {"type": "integer", "description": "the payment's number"},
+                        "category": {"type": "string", "enum": [*categories, UNSURE]},
+                    },
+                    "required": ["i", "category"],
+                },
+            }
+        },
+        "required": ["results"],
+    }
+
+
+def _read_answer(answer: str, count: int, categories: dict[str, int]) -> dict[int, int]:
+    """Payment number -> category id, for the answers that make sense.
+
+    A broken answer (not JSON, wrong shape) raises ValueError; single answers with an
+    unknown number or category, or "unsure", are simply left out.
+    """
+    data = json.loads(answer)  # json.JSONDecodeError is a ValueError
+    if not isinstance(data, dict) or not isinstance(data.get("results"), list):
+        raise ValueError("answer has no list of results")
+    chosen = {}
+    for item in data["results"]:
+        if not isinstance(item, dict) or not isinstance(item.get("i"), int):
+            raise ValueError("result without a payment number")
+        number, name = item["i"], item.get("category")
+        if 1 <= number <= count and name in categories:
+            chosen[number] = categories[name]
+    return chosen
+
+
+def _ask_gemini(prompt: str, schema: dict, api_key: str) -> str:
+    """Send one request to the Gemini Interactions API and return the answer text (JSON).
+
+    Tests replace this function, so they never use the network.
+    """
+    body = {
+        "model": GEMINI_MODEL,
+        "input": prompt,
+        "store": False,  # Google doesn't keep this request for later turns
+        "response_format": {"type": "text", "mime_type": "application/json", "schema": schema},
+        "generation_config": {"thinking_level": "low"},  # a simple task: little thinking, faster answer
+    }
+    request = urllib.request.Request(
+        GEMINI_URL,
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+            return _output_text(json.loads(response.read()))
+    except urllib.error.HTTPError as error:
+        # Google's error message (e.g. wrong key, quota used up) helps when testing; it never contains the key.
+        detail = error.read().decode("utf-8", "replace")[:300]
+        raise ValueError(f"HTTP {error.code}: {detail}") from None
+
+
+def _output_text(response: dict) -> str:
+    """The model's answer text: the text of the 'model_output' step (thinking steps come first)."""
+    for step in response.get("steps") or []:
+        if step.get("type") == "model_output":
+            texts = [part.get("text", "") for part in step.get("content") or [] if part.get("type") == "text"]
+            if texts:
+                return "".join(texts)
+    raise ValueError(f"answer without text (status: {response.get('status', 'unknown')})")

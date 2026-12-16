@@ -66,6 +66,9 @@ class ImportResult(BaseModel):
 
     imported: int
     errors: list[str]  # e.g. "Row 7: invalid date '32.13.2026'"
+    categorized: int  # new expenses that got a category automatically (earlier choice or AI)
+    uncategorized: int  # new expenses that are still without a category
+    ai_status: str  # "ok", "no_key", "failed" or "not_needed"
 
 
 # --- Budgets and monthly summary (phase 4) ------------------------------------
