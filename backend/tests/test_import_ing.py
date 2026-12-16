@@ -180,3 +180,45 @@ def test_odd_ing_files_never_crash(lines):
     rows, errors = parse_csv("\r\n".join(lines).encode("cp1252"), CATEGORIES)  # must not raise
     assert isinstance(rows, list)
     assert isinstance(errors, list)
+
+
+# --- PayPal: the shop name from the purpose text (Jacqueline decided, 2026-12-16) -----
+# ING writes PayPal payments with PayPal as the payee and the shop only in the purpose
+# text: ".../PP.1234.PP/. Zalando SE, Ihr Einkauf bei Zalando SE". The description
+# becomes "PayPal: Zalando SE"; nothing else from the purpose text is kept.
+
+def test_paypal_rows_get_the_shop_name(client):
+    result = upload(client, "ing_paypal.csv")
+
+    assert result["imported"] == 5
+    assert summary(client) == [
+        ("2026-11-16", 3000, "Kaufhaus Beispiel"),           # not PayPal: payee as always
+        ("2026-11-18", 1500, "PayPal Europe S.a.r.l. et Cie S.C.A"),  # no shop name to find
+        ("2026-11-20", 2499, "PayPal: Spieleladen Beispiel"),  # ';' inside the purpose text
+        ("2026-11-22", 720, "PayPal: Bäckerei Schön"),
+        ("2026-11-24", 5995, "PayPal: Zalando SE"),
+    ]
+
+
+def test_paypal_rows_imported_before_the_shop_name_are_still_recognised(client):
+    # Rows imported before 2026-12-16 have the plain PayPal payee as description.
+    client.post("/expenses", json={
+        "date": "2026-11-24", "amount_cents": 5995, "description": "PayPal Europe S.a.r.l. et Cie S.C.A",
+    })
+    result = upload(client, "ing_paypal.csv")
+
+    assert result["imported"] == 4
+    assert any("skipped, already imported (2026-11-24, 59.95, PayPal: Zalando SE)" in m for m in result["errors"])
+
+
+def test_paypal_shop_rows_are_sent_to_the_ai_without_the_purpose_text(client, monkeypatch):
+    from app import categorizer
+    prompts = []
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-not-real")
+    monkeypatch.setattr(categorizer, "_ask_gemini", lambda prompt, schema, key: prompts.append(prompt) or '{"results": []}')
+    upload(client, "ing_paypal.csv")
+
+    assert "PayPal: Zalando SE | 59.95 EUR" in prompts[0]
+    assert "PP.1111.PP" not in prompts[0] and "1000000000001" not in prompts[0]
+    assert "PayPal Europe" not in prompts[0]  # the one without a shop name stays Uncategorized
+

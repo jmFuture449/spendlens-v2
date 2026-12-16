@@ -129,7 +129,10 @@ def test_all_categories_are_listed_even_without_expenses(client):
     result = summary(client, "2026-11")  # empty database
 
     names = [c["name"] for c in result["categories"]]
-    assert names == ["Eating out", "Groceries", "Health", "Leisure", "Other", "Rent", "Transport"]
+    assert names == [
+        "Clothing", "Eating out", "Groceries", "Health", "Insurance", "Leisure", "Other",
+        "Phone & internet", "Rent", "Savings & investments", "Transport",
+    ]
     assert all(c["spent_cents"] == 0 for c in result["categories"])
     assert result["total_cents"] == 0
 

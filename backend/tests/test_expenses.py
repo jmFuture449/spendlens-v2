@@ -14,7 +14,11 @@ def valid_expense(**changes):
 
 def test_starter_categories_exist(client):
     names = {c["name"] for c in client.get("/categories").json()}
-    assert names == {"Groceries", "Rent", "Transport", "Eating out", "Leisure", "Health", "Other"}
+    assert names == {
+        "Groceries", "Rent", "Transport", "Eating out", "Leisure", "Health", "Other",
+        # added 2026-12-16 (Jacqueline decided), so fewer expenses end up in "Other"
+        "Clothing", "Insurance", "Phone & internet", "Savings & investments",
+    }
 
 
 # --- Create and list ------------------------------------------------------------

@@ -109,9 +109,18 @@ def test_answers_are_limited_to_the_category_list(client, fake):
 
     schema = fake.schemas[0]
     allowed = schema["properties"]["results"]["items"]["properties"]["category"]["enum"]
-    assert sorted(allowed) == sorted(
-        ["Groceries", "Rent", "Transport", "Eating out", "Leisure", "Health", "Other", "unsure"]
-    )
+    assert sorted(allowed) == sorted([
+        "Groceries", "Rent", "Transport", "Eating out", "Leisure", "Health", "Other",
+        "Clothing", "Insurance", "Phone & internet", "Savings & investments", "unsure",
+    ])
+
+
+def test_every_category_has_a_hint_for_the_ai(client, fake):
+    upload(client, "ing_with_balance.csv")
+    prompt = fake.prompts[0]
+
+    for category in client.get("/categories").json():
+        assert f"- {category['name']}: " in prompt
 
 
 # --- Answers the AI isn't sure about, or that make no sense, are not saved -------
@@ -294,3 +303,61 @@ def test_output_text_is_read_from_the_model_output_step():
 def test_answer_without_text_is_an_error(response):
     with pytest.raises(ValueError):
         categorizer._output_text(response)
+
+
+# --- Payment services (PayPal, Amazon, Klarna): the payee says nothing about the purchase ---
+# Decided 2026-12-16 (Jacqueline): never reused from earlier choices, never sent to the AI,
+# so they stay Uncategorized and she decides herself.
+
+def import_text(client, rows: list[str]) -> dict:
+    csv = "date,amount,description,category\n" + "\n".join(rows) + "\n"
+    return client.post("/import", files={"file": ("rows.csv", csv.encode(), "text/csv")}).json()
+
+
+PAYMENT_SERVICE_PAYEES = [
+    "PayPal Europe S.a.r.l. et Cie S.C.A",
+    "PayPal (Europe) S.a r.l. et Cie, S.C.A.",
+    "AMAZON PAYMENTS EUROPE S.C.A.",
+    "AMAZON EU S.A R.L., NIEDERLASSUNG DEUTSCHLAND",
+    "Klarna Bank AB",
+]
+
+
+@pytest.mark.parametrize("payee", PAYMENT_SERVICE_PAYEES)
+def test_payment_services_are_not_sent_to_the_ai(client, fake, payee):
+    fake.answers = {"Kino Beispiel": "Leisure"}
+    result = import_text(client, [f'2026-12-01,12.00,"{payee}",', "2026-12-02,9.99,Kino Beispiel,"])  # quotes: some names have a comma
+
+    assert [p for _, p in payee_lines(fake.prompts[0])] == ["Kino Beispiel"]
+    assert category_names(client)[payee] is None
+    assert result["categorized"] == 1
+    assert result["uncategorized"] == 1
+
+
+def test_only_payment_services_means_no_request(client, fake):
+    result = import_text(client, ["2026-12-01,12.00,PayPal Europe S.a.r.l. et Cie S.C.A,"])
+
+    assert fake.prompts == []
+    assert result["uncategorized"] == 1
+    assert result["ai_status"] == "not_needed"
+
+
+def test_a_corrected_paypal_payment_is_not_reused(client, fake):
+    categories = {c["name"]: c["id"] for c in client.get("/categories").json()}
+    client.post("/expenses", json={
+        "date": "2026-11-01", "amount_cents": 1200,
+        "description": "PayPal Europe S.a.r.l. et Cie S.C.A", "category_id": categories["Eating out"],
+    })
+    result = import_text(client, ["2026-12-01,40.00,PayPal Europe S.a.r.l. et Cie S.C.A,"])
+
+    assert result["categorized"] == 0
+    new = [e for e in stored(client) if e["date"] == "2026-12-01"][0]
+    assert new["category_id"] is None
+
+
+@pytest.mark.parametrize("payee", ["Zalando SE", "Kaufland", "Payback Shop Beispiel", "Amazonas Grill"])
+def test_shops_with_similar_names_are_still_categorized(client, fake, payee):
+    import_text(client, [f"2026-12-01,12.00,{payee},"])
+
+    assert [p for _, p in payee_lines(fake.prompts[0])] == [payee]
+
