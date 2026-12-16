@@ -195,12 +195,30 @@ def _ing_cells(cells: list[str], header: list[str]) -> dict[str, str] | str:
         if name in values:
             continue  # "Währung" appears twice: keep the first, the one after Betrag is read below
         values[name] = cells[position if position < purpose else position + extra]
+    if extra:  # put the purpose text back together (only used to find a PayPal shop name)
+        values["verwendungszweck"] = ";".join(cells[purpose:purpose + extra + 1])
 
     amount_at = header.index("betrag")
     after_amount = amount_at + 1
     if after_amount < len(header) and header[after_amount] == "währung":
         values["currency"] = cells[after_amount if after_amount < purpose else after_amount + extra]
     return values
+
+
+# ING's purpose text of a PayPal payment ends with "Ihr Einkauf bei <shop>".
+PAYPAL_SHOP = re.compile(r"Ihr Einkauf bei (.+?)\s*$")
+
+
+def _paypal_shop(payee: str, purpose: str) -> str | None:
+    """The shop of a PayPal payment, read from the purpose text, or None.
+
+    PayPal is only the payment service; the shop says what was bought (Jacqueline
+    decided, 2026-12-16). Only the shop name is kept, never the rest of the purpose text.
+    """
+    if not re.search(r"\bpaypal\b", payee, re.IGNORECASE):
+        return None
+    match = PAYPAL_SHOP.search(purpose)
+    return match.group(1) if match else None
 
 
 def _parse_ing_row(values: dict[str, str]) -> tuple[ExpenseIn | None, str]:
@@ -222,6 +240,9 @@ def _parse_ing_row(values: dict[str, str]) -> tuple[ExpenseIn | None, str]:
         problems.append(str(error))
 
     description = values["auftraggeber/empfänger"].strip() or values.get("buchungstext", "").strip()
+    shop = _paypal_shop(description, values.get("verwendungszweck", ""))
+    if shop:
+        description = f"PayPal: {shop}"
     if not description:
         problems.append("description is missing")
 
@@ -325,6 +346,23 @@ def _row_number(message: str) -> int:
     return int(match.group(1)) if match else 0
 
 
+def _already_there(conn: sqlite3.Connection, expense: ExpenseIn) -> bool:
+    """True if this expense was imported before.
+
+    PayPal rows imported before 2026-12-16 were saved with the plain PayPal payee instead
+    of "PayPal: <shop>", so for those a PayPal expense on the same day with the same
+    amount also counts.
+    """
+    if db.expense_exists(conn, expense):
+        return True
+    if expense.description.startswith("PayPal: "):
+        return any(
+            categorizer.is_payment_service(description)
+            for description in db.descriptions_on(conn, expense.date, expense.amount_cents)
+        )
+    return False
+
+
 def import_csv(conn: sqlite3.Connection, data: bytes) -> dict:
     """Parse the file, skip expenses that already exist, store the rest.
 
@@ -337,7 +375,7 @@ def import_csv(conn: sqlite3.Connection, data: bytes) -> dict:
     # Check for duplicates BEFORE storing anything, so two identical rows in the
     # same file (two real coffees) are both imported, but importing a file again
     # skips everything that is already there.
-    already_there = [db.expense_exists(conn, expense) for _, expense in valid_rows]
+    already_there = [_already_there(conn, expense) for _, expense in valid_rows]
 
     imported = []
     for (row_number, expense), exists in zip(valid_rows, already_there):

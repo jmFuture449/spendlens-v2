@@ -12,7 +12,12 @@ from app.models import Budget, Category, Expense, ExpenseIn
 # Tests point this at a temporary file instead.
 DB_PATH = Path(__file__).resolve().parent.parent / "spendlens.db"
 
-STARTER_CATEGORIES = ["Groceries", "Rent", "Transport", "Eating out", "Leisure", "Health", "Other"]
+STARTER_CATEGORIES = [
+    "Groceries", "Rent", "Transport", "Eating out", "Leisure", "Health", "Other",
+    # Added 2026-12-16 (Jacqueline decided), so fewer expenses end up in "Other".
+    # An existing database gets them on the next start (INSERT OR IGNORE in connect()).
+    "Clothing", "Insurance", "Phone & internet", "Savings & investments",
+]
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS categories (
@@ -109,6 +114,14 @@ def expense_exists(conn: sqlite3.Connection, data: ExpenseIn) -> bool:
         (data.date, data.amount_cents, data.description),
     ).fetchone()
     return row is not None
+
+
+def descriptions_on(conn: sqlite3.Connection, date: str, amount_cents: int) -> list[str]:
+    """The descriptions of all expenses with this date and amount (for the import's duplicate check)."""
+    rows = conn.execute(
+        "SELECT description FROM expenses WHERE date = ? AND amount_cents = ?", (date, amount_cents)
+    )
+    return [row["description"] for row in rows]
 
 
 def last_category_for(conn: sqlite3.Connection, description: str) -> int | None:

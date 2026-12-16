@@ -16,6 +16,7 @@ The HTTP call uses Python's built-in urllib, so no extra library is needed.
 import json
 import logging
 import os
+import re
 import sqlite3
 import urllib.error
 import urllib.request
@@ -36,13 +37,32 @@ UNSURE = "unsure"
 # Short hints so the AI knows what each starter category means.
 HINTS = {
     "Groceries": "supermarkets, bakeries, drugstores",
-    "Rent": "rent and housing costs",
+    "Rent": "rent and utilities: electricity, gas, water, broadcasting fee (Rundfunkbeitrag)",
     "Transport": "public transport, train, taxi, fuel, car sharing",
     "Eating out": "restaurants, cafés, takeaway, food delivery",
-    "Leisure": "cinema, streaming, sports, hobbies, travel",
+    "Leisure": "cinema, streaming, sports, gym, hobbies, games, travel",
     "Health": "pharmacy, doctor, physiotherapy",
-    "Other": "anything that clearly fits none of the other categories",
+    "Clothing": "clothes, shoes and accessories, e.g. fashion shops and online fashion stores",
+    "Insurance": "insurance contributions of any kind (life, liability, household...)",
+    "Phone & internet": "mobile phone, landline and internet providers",
+    "Savings & investments": "securities purchases, fund and ETF savings plans, transfers to savings",
+    "Other": "anything that clearly fits none of the other categories, e.g. cash withdrawals",
 }
+
+# Payment services: the payee is only the service, not the shop, so it says nothing about
+# the purchase (a PayPal payment can be food, clothes or a game). Expenses with such a
+# payee are never reused from earlier choices and never sent to the AI: they stay
+# Uncategorized for you to decide (Jacqueline decided, 2026-12-16).
+# Whole words only, so "Amazonas Grill" or "Payback" are not caught.
+PAYMENT_SERVICES = re.compile(r"\b(paypal|amazon|klarna)\b", re.IGNORECASE)
+
+
+def is_payment_service(description: str) -> bool:
+    """True for a payee that is only a payment service. "PayPal: Zalando SE" names the
+    shop (read from ING's purpose text by the importer), so it is a normal payee."""
+    if description.startswith("PayPal: "):
+        return False
+    return PAYMENT_SERVICES.search(description) is not None
 
 
 @dataclass
@@ -55,11 +75,14 @@ class CategorizeResult:
 def categorize(conn: sqlite3.Connection, expenses: list[Expense]) -> CategorizeResult:
     """Give the uncategorized expenses of one import a category where possible."""
     todo = [e for e in expenses if e.category_id is None]
+    unknown = [e for e in todo if is_payment_service(e.description)]  # stay Uncategorized
     categorized = 0
 
     # Step 1: memory.
     ask: list[Expense] = []
     for expense in todo:
+        if is_payment_service(expense.description):
+            continue
         earlier = db.last_category_for(conn, expense.description)
         if earlier is None:
             ask.append(expense)
@@ -68,11 +91,11 @@ def categorize(conn: sqlite3.Connection, expenses: list[Expense]) -> CategorizeR
             categorized += 1
 
     if not ask:
-        return CategorizeResult(categorized, 0, "not_needed")
+        return CategorizeResult(categorized, len(unknown), "not_needed")
 
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not api_key:
-        return CategorizeResult(categorized, len(ask), "no_key")
+        return CategorizeResult(categorized, len(ask) + len(unknown), "no_key")
 
     # Step 2: one request. Same payee (any capitals) is asked once, with its first amount.
     payees: dict[str, list[Expense]] = {}
@@ -86,13 +109,13 @@ def categorize(conn: sqlite3.Connection, expenses: list[Expense]) -> CategorizeR
         chosen = _read_answer(answer, len(groups), categories)
     except Exception as error:  # noqa: BLE001 - whatever goes wrong, the import must survive
         log.warning("AI categorization failed: %s: %s", type(error).__name__, error)
-        return CategorizeResult(categorized, len(ask), "failed")
+        return CategorizeResult(categorized, len(ask) + len(unknown), "failed")
 
     for number, category_id in chosen.items():
         for expense in groups[number - 1]:
             db.set_category(conn, expense.id, category_id)
             categorized += 1
-    still_open = len(ask) - sum(len(groups[n - 1]) for n in chosen)
+    still_open = len(ask) - sum(len(groups[n - 1]) for n in chosen) + len(unknown)
     return CategorizeResult(categorized, still_open, "ok")
 
 
