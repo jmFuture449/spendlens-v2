@@ -8,6 +8,7 @@ Used in two ways:
 The data: the November 2026 sample statement and six budgets. The file name doesn't start with
 "test_", so pytest doesn't run it.
 """
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -19,6 +20,8 @@ from app import db, importer  # noqa: E402
 
 TEST_DB = Path(tempfile.gettempdir()) / "spendlens-e2e.db"
 db.DB_PATH = TEST_DB  # from here on, the backend only ever opens the throwaway database
+# No AI in the browser tests: never send test data to Gemini, even if a real key is set.
+os.environ.pop("GEMINI_API_KEY", None)
 
 # November budgets in euros (the same as the designs on the canvas)
 BUDGETS = {"Groceries": 350, "Rent": 850, "Transport": 150, "Eating out": 80, "Leisure": 80, "Health": 50}

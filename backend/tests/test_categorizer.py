@@ -1,0 +1,296 @@
+"""Tests for the AI categorization on import (phase 7, feature 2).
+
+The real Gemini API is never called: every test replaces categorizer._ask_gemini with a
+fake that records what it was asked and returns a prepared answer. The key is a made-up
+test value (conftest.py removes any real GEMINI_API_KEY before each test).
+The agreed rules are in PLAN.md (phase 7, feature 2).
+"""
+
+import json
+
+import pytest
+
+from app import categorizer
+from test_import_api import stored, upload
+
+TEST_KEY = "test-key-not-real"
+
+# Payees in ing_with_balance.csv (6 expenses, all different payees, all without category).
+PAYEES = [
+    "Bäckerei Müller",
+    "Stadtwerke Musterstadt",
+    "Möbelhaus Beispiel",
+    "Entgelt",
+    "Verkehrsbetriebe Musterstadt",
+    "Hausverwaltung Beispiel",
+]
+
+
+class FakeGemini:
+    """Stands in for the API: answers with a fixed category per payee."""
+
+    def __init__(self, answers: dict[str, str] | None = None, raw: str | None = None, error: Exception | None = None):
+        self.answers = answers or {}
+        self.raw = raw            # a fixed answer text, to test broken answers
+        self.error = error        # raised instead of answering
+        self.prompts: list[str] = []
+        self.schemas: list[dict] = []
+
+    def __call__(self, prompt: str, schema: dict, api_key: str) -> str:
+        assert api_key == TEST_KEY
+        self.prompts.append(prompt)
+        self.schemas.append(schema)
+        if self.error:
+            raise self.error
+        if self.raw is not None:
+            return self.raw
+        results = []
+        for number, payee in payee_lines(prompt):
+            if payee in self.answers:
+                results.append({"i": number, "category": self.answers[payee]})
+        return json.dumps({"results": results})
+
+
+def payee_lines(prompt: str) -> list[tuple[int, str]]:
+    """The numbered payment lines of a prompt, e.g. '3. REWE | 12.50 EUR' -> (3, 'REWE')."""
+    lines = []
+    for line in prompt.splitlines():
+        number, dot, rest = line.partition(". ")
+        if dot and number.isdigit() and " | " in rest:
+            lines.append((int(number), rest.split(" | ")[0]))
+    return lines
+
+
+@pytest.fixture
+def fake(monkeypatch):
+    """Turn the AI on with a test key and a fake API; returns the fake to configure."""
+    gemini = FakeGemini()
+    monkeypatch.setenv("GEMINI_API_KEY", TEST_KEY)
+    monkeypatch.setattr(categorizer, "_ask_gemini", gemini)
+    return gemini
+
+
+def category_names(client) -> dict[str, str | None]:
+    """Description -> category name of every stored expense (None = Uncategorized)."""
+    names = {c["id"]: c["name"] for c in client.get("/categories").json()}
+    return {e["description"]: names.get(e["category_id"]) for e in stored(client)}
+
+
+# --- The AI's answers are saved ------------------------------------------------
+
+def test_categories_from_the_ai_are_saved(client, fake):
+    fake.answers = {
+        "Bäckerei Müller": "Groceries",
+        "Verkehrsbetriebe Musterstadt": "Transport",
+        "Hausverwaltung Beispiel": "Rent",
+    }
+    result = upload(client, "ing_with_balance.csv")
+
+    assert result["imported"] == 6
+    assert result["categorized"] == 3
+    assert result["uncategorized"] == 3
+    assert result["ai_status"] == "ok"
+    names = category_names(client)
+    assert names["Bäckerei Müller"] == "Groceries"
+    assert names["Verkehrsbetriebe Musterstadt"] == "Transport"
+    assert names["Hausverwaltung Beispiel"] == "Rent"
+    assert names["Entgelt"] is None  # no answer -> stays Uncategorized
+
+
+def test_one_request_for_the_whole_file(client, fake):
+    upload(client, "ing_with_balance.csv")
+
+    assert len(fake.prompts) == 1
+    assert sorted(p for _, p in payee_lines(fake.prompts[0])) == sorted(PAYEES)
+
+
+def test_answers_are_limited_to_the_category_list(client, fake):
+    upload(client, "ing_with_balance.csv")
+
+    schema = fake.schemas[0]
+    allowed = schema["properties"]["results"]["items"]["properties"]["category"]["enum"]
+    assert sorted(allowed) == sorted(
+        ["Groceries", "Rent", "Transport", "Eating out", "Leisure", "Health", "Other", "unsure"]
+    )
+
+
+# --- Answers the AI isn't sure about, or that make no sense, are not saved -------
+
+@pytest.mark.parametrize("answer", ["unsure", "Gambling", "groceries ", ""])
+def test_unsure_or_invented_category_stays_uncategorized(client, fake, answer):
+    fake.answers = {"Bäckerei Müller": answer, "Hausverwaltung Beispiel": "Rent"}
+    result = upload(client, "ing_with_balance.csv")
+
+    assert result["categorized"] == 1
+    assert category_names(client)["Bäckerei Müller"] is None
+
+
+def test_unknown_row_numbers_are_ignored(client, fake):
+    fake.raw = json.dumps({"results": [{"i": 99, "category": "Rent"}, {"i": -1, "category": "Rent"}]})
+    result = upload(client, "ing_with_balance.csv")
+
+    assert result["imported"] == 6
+    assert result["categorized"] == 0
+    assert result["ai_status"] == "ok"
+
+
+@pytest.mark.parametrize(
+    "raw",
+    ["not json at all", "[]", '{"results": "Rent"}', '{"results": [{"i": "one"}]}', '{"other": []}'],
+)
+def test_broken_answer_keeps_the_import(client, fake, raw):
+    fake.raw = raw
+    result = upload(client, "ing_with_balance.csv")
+
+    assert result["imported"] == 6
+    assert result["categorized"] == 0
+    assert result["ai_status"] == "failed"
+    assert all(name is None for name in category_names(client).values())
+
+
+# --- No key, or the API fails: the import still works ----------------------------
+
+def test_no_key_means_no_request(client, monkeypatch):
+    def must_not_be_called(*args):
+        raise AssertionError("the API was called without a key")
+
+    monkeypatch.setattr(categorizer, "_ask_gemini", must_not_be_called)
+    result = upload(client, "ing_with_balance.csv")
+
+    assert result["imported"] == 6
+    assert result["categorized"] == 0
+    assert result["uncategorized"] == 6
+    assert result["ai_status"] == "no_key"
+
+
+@pytest.mark.parametrize("error", [TimeoutError("timed out"), OSError("no internet"), ValueError("HTTP 429")])
+def test_api_error_keeps_the_import(client, fake, error):
+    fake.error = error
+    result = upload(client, "ing_with_balance.csv")
+
+    assert result["imported"] == 6
+    assert result["categorized"] == 0
+    assert result["uncategorized"] == 6
+    assert result["ai_status"] == "failed"
+
+
+# --- Earlier choices are reused --------------------------------------------------
+
+def test_earlier_category_of_the_same_payee_is_reused_without_asking(client, fake, groceries_id):
+    # A manual expense from before, same payee (different capitals), already categorized.
+    client.post("/expenses", json={
+        "date": "2026-10-03", "amount_cents": 350,
+        "description": "BÄCKEREI MÜLLER", "category_id": groceries_id,
+    })
+    result = upload(client, "ing_with_balance.csv")
+
+    assert category_names(client)["Bäckerei Müller"] == "Groceries"
+    assert result["categorized"] == 1
+    # Only the 5 other payees were sent.
+    assert "Bäckerei Müller" not in [p for _, p in payee_lines(fake.prompts[0])]
+    assert len(payee_lines(fake.prompts[0])) == 5
+
+
+def test_reuse_works_without_a_key(client, monkeypatch, groceries_id):
+    client.post("/expenses", json={
+        "date": "2026-10-03", "amount_cents": 350,
+        "description": "Bäckerei Müller", "category_id": groceries_id,
+    })
+    result = upload(client, "ing_with_balance.csv")
+
+    assert category_names(client)["Bäckerei Müller"] == "Groceries"
+    assert result["categorized"] == 1
+    assert result["ai_status"] == "no_key"
+
+
+def test_latest_manual_correction_wins(client, fake, groceries_id):
+    categories = {c["name"]: c["id"] for c in client.get("/categories").json()}
+    for date, category in [("2026-09-01", "Other"), ("2026-10-01", "Groceries")]:
+        client.post("/expenses", json={
+            "date": date, "amount_cents": 350,
+            "description": "Bäckerei Müller", "category_id": categories[category],
+        })
+    upload(client, "ing_with_balance.csv")
+
+    assert category_names(client)["Bäckerei Müller"] == "Groceries"
+
+
+def test_nothing_left_to_ask_means_no_request(client, fake):
+    # The own format can bring its categories along: here nothing is uncategorized.
+    csv = "date,amount,description,category\n2026-12-01,3.20,Café Beispiel,Eating out\n"
+    result = client.post("/import", files={"file": ("dec.csv", csv.encode(), "text/csv")}).json()
+
+    assert fake.prompts == []
+    assert result["ai_status"] == "not_needed"
+    assert result["categorized"] == 0
+    assert result["uncategorized"] == 0
+
+
+def test_rows_with_a_category_from_the_file_are_never_changed(client, fake):
+    fake.answers = {payee: "Other" for payee in PAYEES}
+    upload(client, "statement_2026-11.csv")
+    before = category_names(client)
+
+    upload(client, "ing_with_balance.csv")
+    after = category_names(client)
+
+    assert all(after[description] == name for description, name in before.items())
+
+
+# --- Same payee twice: asked once, both rows saved --------------------------------
+
+def test_same_payee_is_sent_once_and_both_rows_are_saved(client, fake):
+    csv = (
+        "date,amount,description,category\n"
+        "2026-12-01,3.20,Café Beispiel,\n"
+        "2026-12-02,4.10,café beispiel,\n"
+        "2026-12-03,9.99,Kino Beispiel,\n"
+    )
+    fake.answers = {"Café Beispiel": "Eating out", "Kino Beispiel": "Leisure"}
+    response = client.post("/import", files={"file": ("dec.csv", csv.encode(), "text/csv")})
+    result = response.json()
+
+    assert len(payee_lines(fake.prompts[0])) == 2
+    assert result["categorized"] == 3
+    names = category_names(client)
+    assert names["Café Beispiel"] == "Eating out"
+    assert names["café beispiel"] == "Eating out"
+    assert names["Kino Beispiel"] == "Leisure"
+
+
+# --- Only payee and amount are sent ----------------------------------------------
+
+def test_only_payee_and_amount_are_sent(client, fake):
+    upload(client, "ing_with_balance.csv")
+    prompt = fake.prompts[0]
+
+    assert "1. Bäckerei Müller | 4.80 EUR" in prompt or any(
+        line.endswith("Bäckerei Müller | 4.80 EUR") for line in prompt.splitlines()
+    )
+    # Nothing else from the file: no dates, no purpose texts, no references, no balance.
+    for not_sent in ["2026", "28.11", "VISA Debitkarte", "Miete November", "REF0001", "2.345,67", "Lastschrift"]:
+        assert not_sent not in prompt
+
+
+# --- Reading the answer of the real API --------------------------------------------
+
+def test_output_text_is_read_from_the_model_output_step():
+    # Shape of an Interactions API answer (from the Gemini API reference), with a thinking step first.
+    response = {
+        "id": "v1_example",
+        "status": "completed",
+        "steps": [
+            {"type": "thought", "content": []},
+            {"type": "model_output", "content": [{"type": "text", "text": '{"results": []}'}]},
+        ],
+    }
+    assert categorizer._output_text(response) == '{"results": []}'
+
+
+@pytest.mark.parametrize(
+    "response",
+    [{}, {"status": "incomplete", "steps": []}, {"steps": [{"type": "thought", "content": []}]}],
+)
+def test_answer_without_text_is_an_error(response):
+    with pytest.raises(ValueError):
+        categorizer._output_text(response)
