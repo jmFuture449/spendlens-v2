@@ -13,35 +13,60 @@ test('November shows the total, the over-budget count and uncategorized spending
   await expect(page.getByText('Eating out, Transport')).toBeVisible()
 })
 
-test('a budget is saved as "70,00", and a wrong amount shows a message', async ({ page }) => {
+test('budget edit mode: save, a wrong amount, cancel', async ({ page }) => {
   await page.goto('/')
   await goToMonth(page, 'November 2026')
   const leisure = page.getByRole('textbox', { name: 'Budget for Leisure' })
+  const edit = page.getByRole('button', { name: 'Edit budgets' })
+  const save = page.getByRole('button', { name: 'Save budgets' })
 
-  // A short amount is saved and tidied to cents.
-  // Wait until the screen shows the new "left" amount (61,90 € spent of 70,00): otherwise the
-  // test types on faster than any person, and the screen's refresh resets the field it types in.
+  // Budgets are plain text until you click "Edit budgets"
+  await expect(leisure).toHaveCount(0)
+  await edit.click()
   await leisure.fill('70')
-  await leisure.press('Enter')
+  await save.click()
+  // Saved and tidied to cents: 61,90 € spent of 70,00 € leaves 8,10 €
   await expect(page.getByRole('cell', { name: '8,10 € left', exact: true })).toBeVisible()
-  await expect(leisure).toHaveValue('70,00')
+  await expect(page.getByRole('cell', { name: '70,00 €', exact: true })).toBeVisible()
+  await expect(leisure).toHaveCount(0)
+  await expect(edit).toBeFocused()
 
-  // Letters are refused with a message
+  // A wrong amount blocks saving and says what to fix
+  await edit.click()
   await leisure.fill('abc')
-  await leisure.press('Enter')
-  await expect(page.getByText('Use a euro amount like 350,00')).toBeVisible()
+  await save.click()
+  await expect(page.locator('.budget-table').getByText('Use a euro amount like 350,00')).toBeVisible() // (the hidden phone list has it too)
+  await expect(leisure).toBeFocused()
 
-  // Typing the same amount again tidies it too (the bug found on 2026-12-14)
-  await leisure.fill('70')
-  await leisure.press('Enter')
-  await expect(leisure).toHaveValue('70,00')
-  await expect(page.getByText('Use a euro amount like 350,00')).toBeHidden()
+  // Escape cancels: nothing changed
+  await leisure.press('Escape')
+  await expect(leisure).toHaveCount(0)
+  await expect(page.getByRole('cell', { name: '70,00 €', exact: true })).toBeVisible()
 
   // It really was saved: leave the screen and come back
   await openScreen(page, 'Expenses')
   await openScreen(page, 'Summary')
+  await expect(page.getByRole('cell', { name: '70,00 €', exact: true })).toBeVisible()
+})
+
+test('leaving with unsaved budget changes asks first', async ({ page }) => {
+  await page.goto('/')
   await goToMonth(page, 'November 2026')
-  await expect(page.getByRole('textbox', { name: 'Budget for Leisure' })).toHaveValue('70,00')
+  await page.getByRole('button', { name: 'Edit budgets' }).click()
+  await page.getByRole('textbox', { name: 'Budget for Leisure' }).fill('90')
+
+  // "Stay": the month doesn't change and the typed amount is still there
+  page.once('dialog', (dialog) => dialog.dismiss())
+  await page.getByRole('button', { name: 'Next month' }).click()
+  await expect(page.locator('.month-picker span[aria-live]')).toHaveText('November 2026')
+  await expect(page.getByRole('textbox', { name: 'Budget for Leisure' })).toHaveValue('90')
+
+  // "Leave": the screen changes and nothing was saved
+  page.once('dialog', (dialog) => dialog.accept())
+  await openScreen(page, 'Expenses')
+  await expect(page.getByRole('heading', { name: 'Every expense.' })).toBeVisible()
+  await openScreen(page, 'Summary')
+  await expect(page.getByRole('row').filter({ hasText: 'Leisure' })).toContainText('80,00 €') // the test data's budget
 })
 
 test('the month name opens a picker to jump straight to a month', async ({ page }) => {
