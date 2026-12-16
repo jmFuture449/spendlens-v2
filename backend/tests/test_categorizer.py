@@ -111,8 +111,16 @@ def test_answers_are_limited_to_the_category_list(client, fake):
     allowed = schema["properties"]["results"]["items"]["properties"]["category"]["enum"]
     assert sorted(allowed) == sorted([
         "Groceries", "Rent", "Transport", "Eating out", "Leisure", "Health", "Other",
-        "Clothing", "Drugstore", "Insurance", "Phone & internet", "Savings & investments", "unsure",
+        "Clothing", "Drugstore", "Insurance", "Phone & internet", "Savings & investments", "Utilities", "unsure",
     ])
+
+
+def test_utilities_have_their_own_hint_not_rent():
+    # Electricity, water and the broadcasting fee belong to Utilities (Jacqueline decided, 2026-12-16)
+    from app.categorizer import HINTS
+
+    assert "electricity" in HINTS["Utilities"] and "Rundfunkbeitrag" in HINTS["Utilities"]
+    assert "electricity" not in HINTS["Rent"] and "utilities" not in HINTS["Rent"]
 
 
 def test_every_category_has_a_hint_for_the_ai(client, fake):
