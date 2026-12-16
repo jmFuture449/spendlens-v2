@@ -209,7 +209,7 @@ spendlens-v2/
 | POST | `/import` | Upload a CSV file (own format or ING export); returns how many rows were imported, plus a message for each rejected or skipped row, and how many new expenses were categorized automatically |
 | GET | `/summary/{month}` | Totals per category and over-budget flags, e.g. `/summary/2026-11` |
 | PUT | `/budgets/{month}/{category_id}` | Set a category's budget for a month, e.g. `/budgets/2026-11/1` |
-| GET | `/categories` | The twelve categories |
+| GET | `/categories` | The thirteen categories |
 
 ## Not included
 
