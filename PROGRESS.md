@@ -141,6 +141,7 @@ _Things that went wrong once and shouldn't again._
 - `setx GEMINI_API_KEY ...` only reaches terminals opened afterwards: restart `npm run backend` in a new terminal, or the Import screen keeps saying "no AI key set". (Source: Windows `setx` behaviour, README)
 - The browser tests remove `GEMINI_API_KEY` (`backend/tests/e2e_data.py`) and the backend tests too (`backend/tests/conftest.py`), so test data never goes to Google, even when a real key is set. (Source: those files)
 - `gemini-3.8-flash` was overloaded for free-tier users (HTTP 503 "high demand", requests hanging 60–90 s) on 2026-12-16; `gemini-3.5-flash-lite` with `thinking_level: minimal` answered the same request in about 1 s. If the AI line says it couldn't be reached, Google may be busy: the model is one constant in `backend/app/categorizer.py`. (Source: Claude's test calls with made-up payees)
+- A terminal copies the Windows settings from the program that opened it (VS Code, Windows Terminal), so after `setx` a new tab can still miss the key. A cmd opened with Windows key + R → `cmd` has it; check with `if defined GEMINI_API_KEY (echo set) else (echo not set)`. (Source: Jacqueline's test, 2026-12-16)
 - Old tests compared the whole import answer (`== {"imported": …, "errors": …}`); since the answer has the AI fields too, they compare `counts(result)` instead. (Source: `backend/tests/test_import_api.py`)
 
 ## Session log
@@ -204,3 +205,4 @@ _One line per session: what got done._
 | 2026-12-15 | New git rule: Claude commits by itself and reports each commit; branches, merges and pushes still need Jacqueline's OK (`CLAUDE.md`, `/git-helper`) |
 | 2026-12-16 | AI categorization: brainstormed providers (Claude, Gemini free tier, local model); built it with Gemini's free tier, tests first (`backend/tests/test_categorizer.py`, 28 tests with a fake API); Import screen line; PLAN.md and README updated; 167 backend tests pass |
 | 2026-12-16 | Real test with Jacqueline's key and made-up data (ING test file, throwaway database): `gemini-3.8-flash` overloaded (503, timeouts), switched to `gemini-3.5-flash-lite`: 6 of 6 categorized in about 1 s. Logged 2 h for phase 7 (Jacqueline's figure) |
+| 2026-12-16 | Jacqueline's backend didn't see the key (terminal started before `setx`; fixed with a fresh cmd via Win+R). One-time run of `categorizer.categorize` on her real database (backup first, outside the project): 109 of 109 old Uncategorized expenses sorted (61 Other, 22 Groceries, 9 Leisure, 7 Rent, 4 Transport, 4 Eating out, 2 Health); she reviews them on the Expenses screen |
