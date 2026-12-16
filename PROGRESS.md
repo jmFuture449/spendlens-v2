@@ -14,11 +14,11 @@ Ask Claude to "start the app with the test database": Claude starts a backend on
 
 ### How to run the browser tests
 Stop `npm run backend` first (port 8001 must be free; `npm run frontend` may keep running). Then, from the project folder:
-- `npm run e2e`: runs the 9 Playwright tests, shows ok or x per test (about 10 seconds)
+- `npm run e2e`: runs the 10 Playwright tests, shows ok or x per test (about 10 seconds)
 - `npm run e2e-watch`: opens Playwright's window to watch each step
 - `npm run e2e-report`: opens the report of the last run
 
-Each test starts from fresh November data, so you can rerun any single test. Last result: **9 passed** on 2026-12-16 (run by Claude after adding the filter and sort tests); before that 6 passed on 2026-12-16 (run by Jacqueline after the AI categorization); earlier **6 passed** on 2026-12-15, and 12 passed with every test run twice. (Source: `npm run e2e` run by Claude)
+Each test starts from fresh November data, so you can rerun any single test. Last result: **10 passed** on 2026-12-16 (run by Claude after adding the month picker); before that 6 passed on 2026-12-16 (run by Jacqueline after the AI categorization); earlier **6 passed** on 2026-12-15, and 12 passed with every test run twice. (Source: `npm run e2e` run by Claude)
 
 ## Decisions
 _Choices made along the way, and why. Newest at the bottom._
@@ -134,6 +134,7 @@ _Choices made along the way, and why. Newest at the bottom._
 | 2026-12-16 | AI categorization done for now; 1.5 h more logged (phase 7: 3.5 of at most 7.5 h) | Works with real data | Jacqueline decided |
 | 2026-12-16 | Real database checked (integrity ok, 109 expenses Oct–Nov, 12 categories); the 3 pairs of identical rows were in the bank files from the first import, not made by the scripts. The three backups were deleted | Bank files are the real source; backups held real data in a temp folder | Jacqueline decided; check by Claude |
 | 2026-12-16 | Phase 7, feature 3: sorting and filtering the expense list: filters month, category (incl. Uncategorized), search text; sorting by clicking column headers (phone: "Sort by" menu); totals line of the filtered rows; frontend only | The list is hard to check with real data | Jacqueline decided |
+| 2026-12-16 | Month and year picker instead of the month dropdown, on Summary (the month name opens it; ← → stay and may go into the future, for planning budgets) and as the Expenses Month filter (plus "All months" and "All of <year>"). Months with expenses are marked; year → stops at the current year. Built ourselves, no library | The dropdown grows by 12 entries a year; a year filter lets you check a whole year | Jacqueline decided after her check with real data |
 
 ## Gotchas
 _Things that went wrong once and shouldn't again._
@@ -224,3 +225,4 @@ _One line per session: what got done._
 | 2026-12-16 | Jacqueline ran `npm run e2e`: 6 passed. The 5 new category colours added to the SpendLens design system on claude.ai (tokens, README, bundle colour map, CategoryTag preview) |
 | 2026-12-16 | Built phase 7, feature 3 (browser test first): filters month, category (incl. Uncategorized) and search with highlighted matches, sorting by clicking column headings (phone: "Sort by" menu), totals line of the filtered rows, note when a new or edited expense is hidden by the filters; filters kept while the app is open. Logic in `frontend/src/expenseView.ts`. `npx tsc -b` and lint ok, `npm run e2e` 9 passed (3 new in `05-expense-filters.spec.ts`); checked by Claude in the browser on the test data, desktop and phone |
 | 2026-12-16 | Jacqueline's check with real data: Search too narrow just above the phone layout, dropdown arrows too close to the edge, month dropdown will get too long. Fixed the first two: the filter row wraps (Search needs 240px, otherwise it gets its own line); all dropdowns draw their own chevron 14px from the edge, also in the design system (`bundle.css`). Checked by Claude at 910px and 1400px; `npm run e2e` 9 passed. Month and year picker: mock next |
+| 2026-12-16 | Built the month and year picker (`frontend/src/components/MonthPicker.tsx`) on Summary and Expenses, tests first (1 new Summary test, filter tests updated); keyboard: arrows, Enter, Escape. `npm run e2e` 10 passed; checked by Claude in the browser, desktop and phone |

@@ -8,8 +8,8 @@ Built as the final project of an AI Engineering training, with AI-assisted devel
 
 SpendLens has three screens:
 
-1. **Summary:** pick a month and see the total spent, how many budgets you went over, and spending without a category. For each category: what you spent, your budget (type it straight into the table) and how much is left or over.
-2. **Expenses:** add, edit and delete expenses. Mistakes (a date that doesn't exist, a missing description, a negative amount) are explained next to the field. Filter the list by month, by category (or "Uncategorized", to find what still needs a category) and by part of the description; click a column heading to sort by it, again to reverse (on a phone: the "Sort by" menu). The line above the list says what you see, e.g. "4 of 15 expenses · 321,10 € · amount, highest first". Filters stay while the app is open and reset when you reload the page.
+1. **Summary:** pick a month (← and → step one month; click the month name to jump to any month and year) and see the total spent, how many budgets you went over, and spending without a category. For each category: what you spent, your budget (type it straight into the table) and how much is left or over.
+2. **Expenses:** add, edit and delete expenses. Mistakes (a date that doesn't exist, a missing description, a negative amount) are explained next to the field. Filter the list by month (or a whole year, or all months), by category (or "Uncategorized", to find what still needs a category) and by part of the description; click a column heading to sort by it, again to reverse (on a phone: the "Sort by" menu). The line above the list says what you see, e.g. "4 of 15 expenses · 321,10 € · amount, highest first". Filters stay while the app is open and reset when you reload the page.
 3. **Import:** drop in a CSV file, in SpendLens's own format or an ING bank export as it is. Good rows are imported; broken rows are listed with the row number and what's wrong, so one bad line never stops the whole file. Rows imported before are skipped, so importing the same file twice doesn't double your expenses.
 
 Your data stays on your computer, in a single SQLite file (`backend/spendlens.db`). There are no accounts and nothing is sent anywhere.
@@ -148,7 +148,7 @@ Run these from the project folder.
 npm test
 ```
 
-**Browser tests** (9 tests with Playwright that click through all three screens, filters and sorting included). The first time, download the test browser:
+**Browser tests** (10 tests with Playwright that click through all three screens, filters and sorting included). The first time, download the test browser:
 
 ```cmd
 npx --prefix frontend playwright install chromium
@@ -191,7 +191,7 @@ spendlens-v2/
   frontend/
     src/
       screens/      # Summary, Expenses, Import
-      components/   # shared pieces such as the sidebar and budget field
+      components/   # shared pieces such as the sidebar, budget field and month picker
       api.ts        # talks to the backend
       expenseView.ts # filters and sorts the expense list (in the browser)
       texts.ts      # the texts shown in the app

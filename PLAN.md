@@ -160,7 +160,7 @@ Added 2026-12-15 (Jacqueline decided). Phases 1–5 took 12.5 of the planned 20 
      - **Import screen:** one line under the counts, e.g. "Categories set automatically for 40 of 46 new expenses; 6 stay Uncategorized", or a grey line when there's no key or the AI couldn't be reached.
      *Done when:* imported uncategorized expenses get a category from the list, manual correction still works, without an API key or on an API error they stay "Uncategorized", tests pass with the API mocked. **Status:** built 2026-12-16, all of this met; checked by Jacqueline with her real October and November data (Jacqueline: done for now).
   3. **Sorting and filtering the expense list** (Jacqueline decided, 2026-12-16; from "Ideas for later"): with real data (109 expenses in two months) the list is hard to check.
-     - **Filters:** month (all or one), category (all, one, or Uncategorized) and a search field for part of the description (capitals ignored). They work together.
+     - **Filters:** month (all, one month or a whole year, chosen in a month and year picker that the Summary uses too; Jacqueline decided 2026-12-16 instead of a dropdown), category (all, one, or Uncategorized) and a search field for part of the description (capitals ignored). They work together.
      - **Sorting:** click the column headers Date, Description, Category, Amount; clicking again reverses. Default: newest date first, as today. On phones, where the list has no headers, a small "Sort by" menu instead.
      - **Totals of the filtered list:** e.g. "17 of 109 expenses · 412,30 €".
      - **Frontend only:** the list is small enough to filter and sort in the browser; `GET /expenses` stays as it is.
