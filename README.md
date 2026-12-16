@@ -82,6 +82,12 @@ To see how the importer handles mistakes, import `mixed_demo.csv` from the same 
 
 All files in `backend/tests/fixtures` are made up: no real names, accounts or IBANs.
 
+### Demo order (for showing the project)
+
+1. **The app:** the steps above, then the made-up ING export `ing_with_balance.csv` from the same folder (with a `GEMINI_API_KEY`, the new expenses get categories automatically), and the month picker and filters.
+2. **How it was built:** [PLAN.md](PLAN.md) (scope, phases, time log), [PROGRESS.md](PROGRESS.md) (decisions with their source, session log), [CLAUDE.md](CLAUDE.md) (rules for the AI assistant) and the two project skills in `.claude/skills` (`consistency-check`, `git-helper`).
+3. **Tests:** `npm test` (189 backend tests, the CSV edge cases written before the importer) and `npm run e2e-watch` (12 browser tests clicking through the app).
+
 ## The CSV formats
 
 SpendLens reads two formats and tells them apart by itself: its own simple format, and the CSV that ING online banking exports.
