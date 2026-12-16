@@ -164,14 +164,15 @@ Added 2026-12-15 (Jacqueline decided). Phases 1–5 took 12.5 of the planned 20 
      - **Sorting:** click the column headers Date, Description, Category, Amount; clicking again reverses. Default: newest date first, as today. On phones, where the list has no headers, a small "Sort by" menu instead.
      - **Totals of the filtered list:** e.g. "17 of 109 expenses · 412,30 €".
      - **Frontend only:** the list is small enough to filter and sort in the browser; `GET /expenses` stays as it is.
-     *Done when:* the three filters and the sorting work on desktop and phone, the totals line matches the filtered rows, adding, editing and deleting still work with a filter on, tests pass (`npm test`, `npm run e2e` with a new browser test), README updated. **Status:** built 2026-12-16, all of this met (`npm run e2e`: 9 passed); waiting for Jacqueline's check with her real data.
+     - **Added after Jacqueline's check (2026-12-16):** the month and year picker also on the Summary (the month name opens it; ← → stay); the Summary opens on the newest month with expenses and remembers the chosen month while the app is open (Jacqueline decided).
+     *Done when:* the three filters and the sorting work on desktop and phone, the totals line matches the filtered rows, adding, editing and deleting still work with a filter on, tests pass (`npm test`, `npm run e2e` with a new browser test), README updated. **Status:** built 2026-12-16, all of this met (`npm run e2e`: 11 passed); checked by Jacqueline with her real data (2026-12-16).
 
 ---
 
 ## Frontend screens (simple tabs, no routing)
 
-1. **Monthly summary** – month picker, totals per category, budget input per category, over-budget in red (opens first)
-2. **Expenses** – table with edit/delete + "add expense" form
+1. **Monthly summary** – month picker (← → step one month; the month name opens a month and year picker; opens on the newest month with expenses and keeps the chosen month while the app is open), totals per category, budget input per category, over-budget in red (opens first)
+2. **Expenses** – table with edit/delete + "add expense" form; filters (month or year, category, search) and sortable columns
 3. **Import** – file upload -> "12 imported, 3 rejected" + list of rejected rows with reasons
 
 Order changed on 2026-12-11 (Jacqueline decided): summary first, then expenses, then import.
@@ -224,3 +225,4 @@ Now built as phase 7, feature 2 (see above for the decisions of 2026-12-16).
 | 2026-12-14 | 5 – Frontend (React build) | 3 | Phase 5 total 5.5 h, under budget (7 h). 3 screens with all states, built from the design system, tested in the browser on a throwaway database; Jacqueline's design check led to small fixes (figure sizes and weight, budget cents, import outcome heading, offline check on Import) and a list of ideas for later. |
 | 2026-12-15/16 | 7 – Extra features | 2 | ING CSV import (both export variants, income skipped, checked with a real export) and AI categorization (Gemini free tier, earlier choices first, tests with a fake API). Of at most 7.5 h. Phase 6 hours not logged yet. |
 | 2026-12-16 | 7 – Extra features | 1.5 | AI categorization, second part: real test (model switch to `gemini-3.5-flash-lite`), payment services stay Uncategorized, PayPal shop names, 5 new categories (incl. Drugstore) with colours in app and design system, Amazon default Leisure, one-time re-sorts of the real database. Phase 7 so far 3.5 of at most 7.5 h. |
+| 2026-12-16 | 7 – Extra features | 1.5 | Sorting and filtering the expense list (month, category, search, sortable headings, totals line), month and year picker on Summary and Expenses (also in the design system), Summary opens on the newest month with expenses and remembers the chosen month; dropdown and filter-layout fixes after Jacqueline's check. Phase 7 so far 5 of at most 7.5 h. |
