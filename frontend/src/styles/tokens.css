@@ -44,6 +44,12 @@
   --cat-leisure: #8a5c7c;
   --cat-health: #64889a;
   --cat-other: #8a847a;
+  /* added 2026-12-16 with the new categories (Jacqueline chose them from a mock) */
+  --cat-clothing: #b0656f;
+  --cat-drugstore: #8f7bb0;
+  --cat-insurance: #3c766d;
+  --cat-phone-internet: #4a5590;
+  --cat-savings-investments: #6c4a33;
 
   /* Type */
   --font-sans: 'Hanken Grotesk', 'Helvetica Neue', Arial, sans-serif;

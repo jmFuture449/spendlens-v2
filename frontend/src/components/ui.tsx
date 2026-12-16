@@ -37,6 +37,11 @@ const categoryColors: Record<string, string> = {
   leisure: 'var(--cat-leisure)',
   health: 'var(--cat-health)',
   other: 'var(--cat-other)',
+  clothing: 'var(--cat-clothing)',
+  drugstore: 'var(--cat-drugstore)',
+  insurance: 'var(--cat-insurance)',
+  'phone & internet': 'var(--cat-phone-internet)',
+  'savings & investments': 'var(--cat-savings-investments)',
 }
 
 /** A coloured dot plus the category name; a hollow ring for "Uncategorized" */
