@@ -114,6 +114,7 @@
 .cell-field { display: flex; flex-direction: column; gap: var(--space-1); text-align: left; }
 .cell-control { width: 100%; min-width: 0; padding-left: 6px; padding-right: 6px; font-size: 14px; }
 .cell-invalid { border-color: var(--negative); }
+select.cell-control { padding-right: 30px; background-position: right 10px center; }
 .cell-field .sl-field-error { white-space: normal; }
 .expense-table tr.confirming td.sl-actions { white-space: normal; }
 .confirm-question { display: block; font-weight: 600; margin-bottom: var(--space-1); }
@@ -196,12 +197,16 @@
 @media (prefers-reduced-motion: reduce) { .appear { animation: none; } }
 
 /* Filters and sorting for the expense list (phase 7, feature 3) */
-.filter-bar { display: grid; grid-template-columns: 190px 210px minmax(0, 1fr) auto; gap: var(--space-3) var(--space-4); align-items: end; }
+/* Wraps instead of squeezing: Search needs at least 240px, otherwise it moves to its own line */
+.filter-bar { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); align-items: flex-end; }
 .filter-bar .sl-field { min-width: 0; }
+.filter-bar .f-month { flex: 0 0 190px; }
+.filter-bar .f-category { flex: 0 0 210px; }
+.filter-bar .f-search { flex: 1 1 240px; }
 .filter-bar .f-sort { display: none; } /* desktop: the column headings sort */
 .filter-bar .is-set .sl-field-control { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .filter-bar .is-set .sl-field-control:focus { box-shadow: var(--focus-ring); }
-.clear-filters { justify-self: start; padding: 10px 0; white-space: nowrap; }
+.clear-filters { flex: 0 0 auto; padding: 10px 0; white-space: nowrap; }
 .hidden-note { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
 .no-match { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-5) 0; border-top: 1px solid var(--rule); }
 .no-match p { margin: 0; }
@@ -217,8 +222,8 @@
 .sl-amount .sort-button { flex-direction: row; }
 
 @media (max-width: 900px) {
-  .filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .filter-bar .f-search, .filter-bar .f-sort { grid-column: 1 / -1; }
+  .filter-bar .f-month, .filter-bar .f-category { flex: 1 1 calc(50% - var(--space-4)); }
+  .filter-bar .f-search, .filter-bar .f-sort { flex: 1 1 100%; }
   .filter-bar .f-sort { display: flex; }
-  .clear-filters { grid-column: 1 / -1; padding: 0; }
+  .clear-filters { padding: 0; }
 }
