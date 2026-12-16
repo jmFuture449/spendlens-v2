@@ -43,3 +43,20 @@ test('a budget is saved as "70,00", and a wrong amount shows a message', async (
   await goToMonth(page, 'November 2026')
   await expect(page.getByRole('textbox', { name: 'Budget for Leisure' })).toHaveValue('70,00')
 })
+
+test('the month name opens a picker to jump straight to a month', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /^Month/ }).click()
+  const picker = page.getByRole('dialog', { name: 'Choose a month' })
+  // Go to the year 2026 (the tests may run in a later year), then pick November
+  for (let i = 0; i < 10 && !(await picker.getByText('2026', { exact: true }).isVisible()); i++) {
+    await picker.getByRole('button', { name: 'Previous year' }).click()
+  }
+  await expect(picker.locator('.month-cell.has-expenses')).toHaveText(['Nov'])
+  await picker.getByRole('button', { name: 'November 2026', exact: true }).click()
+  await expect(picker).toHaveCount(0)
+  await expect(page.locator('.sl-stat-value').first()).toHaveText('1.547,14 €')
+  // The summary has no "All months": a month is always chosen
+  await page.getByRole('button', { name: /^Month/ }).click()
+  await expect(picker.getByRole('button', { name: 'All months' })).toHaveCount(0)
+})
