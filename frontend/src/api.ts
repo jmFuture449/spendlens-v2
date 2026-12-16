@@ -29,7 +29,13 @@ export type SummaryLine = {
 
 export type MonthSummary = { month: string; total_cents: number; categories: SummaryLine[] }
 
-export type ImportResult = { imported: number; errors: string[] }
+export type ImportResult = {
+  imported: number
+  errors: string[]
+  categorized: number // new expenses that got a category automatically (earlier choice or AI)
+  uncategorized: number // new expenses still without a category
+  ai_status: 'ok' | 'no_key' | 'failed' | 'not_needed'
+}
 
 /** The backend could not be reached at all (not started, wrong port...) */
 export class OfflineError extends Error {}

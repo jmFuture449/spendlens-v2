@@ -139,6 +139,17 @@ export const texts = {
     income: 'skipped, income',
     incomeTitle: 'Skipped rows: income and refunds (SpendLens tracks expenses only)',
     row: (n: string) => `Row ${n}`,
+    // One line about the automatic categories of the new expenses (earlier choices, then the AI)
+    aiLine: (categorized: number, uncategorized: number, status: string) => {
+      const expenses = (n: number) => (n === 1 ? '1 new expense' : `${n} new expenses`)
+      const stay = (n: number) => (n === 1 ? '1 stays' : `${n} stay`)
+      const total = categorized + uncategorized
+      const fromEarlier = categorized > 0 ? `${categorized} got the category of earlier expenses; ` : ''
+      if (status === 'no_key') return `Automatic categories are off (no AI key set): ${fromEarlier}${stay(uncategorized)} Uncategorized.`
+      if (status === 'failed') return `The AI couldn't be reached: ${fromEarlier}${stay(uncategorized)} Uncategorized. You can set them on the Expenses screen.`
+      if (uncategorized === 0) return `Categories set automatically for ${categorized === 1 ? 'the new expense' : `all ${expenses(categorized)}`}. You can change any of them on the Expenses screen.`
+      return `Categories set automatically for ${categorized} of ${expenses(total)}; ${stay(uncategorized)} Uncategorized. You can set or change them on the Expenses screen.`
+    },
     fixHint: 'Fix the rejected rows in the file and import it again. The rows saved now will be recognised and skipped.',
     seeExpenses: 'See expenses →',
     another: 'Import another file',

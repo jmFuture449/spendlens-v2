@@ -185,7 +185,7 @@ function Result(props: {
   onAnother: () => void
   onNavigate: (screen: ScreenId) => void
 }) {
-  const { imported, errors } = props.result
+  const { imported, errors, categorized, uncategorized, ai_status } = props.result
   const sorted = sortImportMessages(errors)
 
   // The whole file was refused (empty, no header, not a CSV)
@@ -242,6 +242,13 @@ function Result(props: {
         {/* only ING files have income rows, so our own format keeps its three counts */}
         {sorted.income.length > 0 && <Count value={sorted.income.length} label={t.income} tone="muted" />}
       </div>
+
+      {/* Only when new expenses came without a category; grey when the AI was off or failed */}
+      {categorized + uncategorized > 0 && (
+        <p className={ai_status === 'no_key' || ai_status === 'failed' ? 'muted narrow' : 'narrow'}>
+          {t.aiLine(categorized, uncategorized, ai_status)}
+        </p>
+      )}
 
       {sorted.rejected.length > 0 && <RowList title={t.rejectedTitle} rows={sorted.rejected} kind="rejected" />}
       {sorted.skipped.length > 0 && <RowList title={t.skippedTitle} rows={sorted.skipped} kind="skipped" />}
