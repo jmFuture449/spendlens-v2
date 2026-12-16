@@ -34,6 +34,7 @@ export const texts = {
     previousMonth: 'Previous month',
     nextMonth: 'Next month',
     loading: (month: string) => `Loading ${month}…`,
+    loadingStart: 'Loading your latest month…',
     spentIn: (monthName: string) => `Spent in ${monthName}`,
     expenses: (n: number) => (n === 1 ? '1 expense' : `${n} expenses`),
     overBudget: 'Over budget',

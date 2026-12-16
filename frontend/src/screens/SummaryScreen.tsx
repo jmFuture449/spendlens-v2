@@ -14,15 +14,39 @@ const t = texts.summary
 type Data = { summary: MonthSummary; expenses: Expense[] }
 type Load = { state: 'loading' } | { state: 'offline' } | { state: 'error' } | { state: 'ready'; data: Data }
 
+/** The month shown, kept outside the screen so it stays while the app is open (also when you visit
+ *  another screen and come back). Reloading the page starts fresh. */
+let savedMonth: string | null = null
+
 export function SummaryScreen({ onNavigate }: { onNavigate: (screen: ScreenId) => void }) {
-  const [month, setMonth] = useState(currentMonth) // opens on this month
+  // null until we know which month to open: the newest month with expenses, else today's month
+  const [month, setMonthState] = useState<string | null>(savedMonth)
+  const setMonth = (next: string) => {
+    savedMonth = next
+    setMonthState(next)
+  }
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   const [reloadCount, setReloadCount] = useState(0)
   const [knownMonths, setKnownMonths] = useState<string[]>([]) // months with expenses, marked in the picker
 
   // Fetch the summary and the expenses (for the counts) whenever the month changes.
   // `quiet` reloads (after saving a budget) keep the old figures on screen instead of grey blocks.
+  // First visit: find the newest month that has expenses. If that fails (e.g. offline),
+  // use today's month; the summary request below then shows the offline notice.
   useEffect(() => {
+    if (month !== null) return
+    let cancelled = false
+    api
+      .expenses()
+      .then((list) => !cancelled && setMonth(monthsOf(list)[0] ?? currentMonth()))
+      .catch(() => !cancelled && setMonth(currentMonth()))
+    return () => {
+      cancelled = true
+    }
+  }, [month])
+
+  useEffect(() => {
+    if (month === null) return
     let cancelled = false // ignore answers for a month the user has already left
     Promise.all([api.summary(month), api.expenses()])
       .then(([summary, expenses]) => {
@@ -38,7 +62,7 @@ export function SummaryScreen({ onNavigate }: { onNavigate: (screen: ScreenId) =
 
   const changeMonth = (step: number) => {
     setLoad({ state: 'loading' })
-    setMonth((m) => shiftMonth(m, step))
+    if (month !== null) setMonth(shiftMonth(month, step))
   }
   const pickMonth = (picked: string) => {
     if (picked === month) return
@@ -51,19 +75,21 @@ export function SummaryScreen({ onNavigate }: { onNavigate: (screen: ScreenId) =
   }
   const refreshQuietly = useCallback(() => setReloadCount((n) => n + 1), [])
 
-  const monthLabel = formatMonth(month) // "November 2026"
+  const monthLabel = month === null ? '' : formatMonth(month) // "November 2026"
   const monthName = monthLabel.split(' ')[0] // "November"
 
   return (
     <>
       <PageHeader title={texts.screens.summary.title}>
-        <MonthNavigator month={month} label={monthLabel} months={knownMonths} onStep={changeMonth} onPick={pickMonth} />
+        {month !== null && <MonthNavigator month={month} label={monthLabel} months={knownMonths} onStep={changeMonth} onPick={pickMonth} />}
       </PageHeader>
 
       {load.state === 'offline' && <OfflineNotice onRetry={retry} />}
       {load.state === 'error' && <p role="alert" className="ruled">{texts.somethingWrong}</p>}
-      {load.state === 'loading' && <LoadingSummary label={t.loading(monthLabel)} monthName={monthName} />}
-      {load.state === 'ready' && (
+      {load.state === 'loading' && (
+        <LoadingSummary label={month === null ? t.loadingStart : t.loading(monthLabel)} monthName={monthName} />
+      )}
+      {load.state === 'ready' && month !== null && (
         <ReadySummary data={load.data} month={month} monthName={monthName} onNavigate={onNavigate} onSaved={refreshQuietly} />
       )}
     </>
