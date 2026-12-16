@@ -39,6 +39,7 @@ const categoryColors: Record<string, string> = {
   other: 'var(--cat-other)',
   clothing: 'var(--cat-clothing)',
   drugstore: 'var(--cat-drugstore)',
+  utilities: 'var(--cat-utilities)',
   insurance: 'var(--cat-insurance)',
   'phone & internet': 'var(--cat-phone-internet)',
   'savings & investments': 'var(--cat-savings-investments)',
