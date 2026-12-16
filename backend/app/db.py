@@ -17,6 +17,7 @@ STARTER_CATEGORIES = [
     # Added 2026-12-16 (Jacqueline decided), so fewer expenses end up in "Other".
     # An existing database gets them on the next start (INSERT OR IGNORE in connect()).
     "Clothing", "Insurance", "Phone & internet", "Savings & investments", "Drugstore",
+    "Utilities",  # added later on 2026-12-16, taken out of Rent (Jacqueline decided)
 ]
 
 SCHEMA = """

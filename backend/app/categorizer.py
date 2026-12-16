@@ -38,7 +38,8 @@ UNSURE = "unsure"
 HINTS = {
     "Groceries": "supermarkets, bakeries, food shops",
     "Drugstore": "drugstores (dm, Rossmann), cosmetics, perfume, skin care, toiletries",
-    "Rent": "rent and utilities: electricity, gas, water, broadcasting fee (Rundfunkbeitrag)",
+    "Rent": "rent for the flat or house, paid to a landlord or property management",
+    "Utilities": "electricity, gas, water, heating, waste, broadcasting fee (Rundfunkbeitrag), e.g. Vattenfall, Stadtwerke",
     "Transport": "public transport, train, taxi, fuel, car sharing",
     "Eating out": "restaurants, cafés, takeaway, food delivery",
     "Leisure": "cinema, streaming, sports, gym, hobbies, games, travel",
