@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, OfflineError, type Expense, type MonthSummary, type SummaryLine } from '../api'
 import { BudgetInput, type SaveState } from '../components/BudgetInput'
+import { MonthPicker } from '../components/MonthPicker'
 import { CategoryTag, OfflineNotice, PageHeader } from '../components/ui'
+import { monthsOf } from '../expenseView'
 import { currentMonth, formatEuro, formatMonth, shiftMonth } from '../format'
 import { texts, type ScreenId } from '../texts'
 
@@ -16,13 +18,18 @@ export function SummaryScreen({ onNavigate }: { onNavigate: (screen: ScreenId) =
   const [month, setMonth] = useState(currentMonth) // opens on this month
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   const [reloadCount, setReloadCount] = useState(0)
+  const [knownMonths, setKnownMonths] = useState<string[]>([]) // months with expenses, marked in the picker
 
   // Fetch the summary and the expenses (for the counts) whenever the month changes.
   // `quiet` reloads (after saving a budget) keep the old figures on screen instead of grey blocks.
   useEffect(() => {
     let cancelled = false // ignore answers for a month the user has already left
     Promise.all([api.summary(month), api.expenses()])
-      .then(([summary, expenses]) => !cancelled && setLoad({ state: 'ready', data: { summary, expenses } }))
+      .then(([summary, expenses]) => {
+        if (cancelled) return
+        setLoad({ state: 'ready', data: { summary, expenses } })
+        setKnownMonths(monthsOf(expenses))
+      })
       .catch((error) => !cancelled && setLoad({ state: error instanceof OfflineError ? 'offline' : 'error' }))
     return () => {
       cancelled = true
@@ -32,6 +39,11 @@ export function SummaryScreen({ onNavigate }: { onNavigate: (screen: ScreenId) =
   const changeMonth = (step: number) => {
     setLoad({ state: 'loading' })
     setMonth((m) => shiftMonth(m, step))
+  }
+  const pickMonth = (picked: string) => {
+    if (picked === month) return
+    setLoad({ state: 'loading' })
+    setMonth(picked)
   }
   const retry = () => {
     setLoad({ state: 'loading' })
@@ -45,7 +57,7 @@ export function SummaryScreen({ onNavigate }: { onNavigate: (screen: ScreenId) =
   return (
     <>
       <PageHeader title={texts.screens.summary.title}>
-        <MonthPicker label={monthLabel} onChange={changeMonth} />
+        <MonthNavigator month={month} label={monthLabel} months={knownMonths} onStep={changeMonth} onPick={pickMonth} />
       </PageHeader>
 
       {load.state === 'offline' && <OfflineNotice onRetry={retry} />}
@@ -58,20 +70,27 @@ export function SummaryScreen({ onNavigate }: { onNavigate: (screen: ScreenId) =
   )
 }
 
-function MonthPicker({ label, onChange }: { label: string; onChange: (step: number) => void }) {
+/** ← and → step one month; the month name in between opens the month and year picker */
+function MonthNavigator({ month, label, months, onStep, onPick }: {
+  month: string
+  label: string
+  months: string[]
+  onStep: (step: number) => void
+  onPick: (month: string) => void
+}) {
   return (
     <div className="month-picker">
       <span className="sl-field-label" id="month-label">
         {t.month}
       </span>
       <div>
-        <button className="square-button" type="button" aria-label={t.previousMonth} onClick={() => onChange(-1)}>
+        <button className="square-button" type="button" aria-label={t.previousMonth} onClick={() => onStep(-1)}>
           ←
         </button>
-        <span aria-labelledby="month-label" aria-live="polite">
+        <MonthPicker value={month} months={months} onPick={onPick} labelId="month-label" className="month-trigger-text">
           {label}
-        </span>
-        <button className="square-button" type="button" aria-label={t.nextMonth} onClick={() => onChange(1)}>
+        </MonthPicker>
+        <button className="square-button" type="button" aria-label={t.nextMonth} onClick={() => onStep(1)}>
           →
         </button>
       </div>

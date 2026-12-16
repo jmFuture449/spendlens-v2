@@ -20,6 +20,15 @@ export const texts = {
     retry: 'Try again',
   },
   somethingWrong: 'Something went wrong. Try again in a moment.',
+  monthPicker: {
+    title: 'Choose a month',
+    previousYear: 'Previous year',
+    nextYear: 'Next year',
+    allMonths: 'All months',
+    allOfYear: (year: string) => `All of ${year}`,
+    noExpenses: ', no expenses',
+    shortMonths: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  },
   summary: {
     month: 'Month',
     previousMonth: 'Previous month',
@@ -82,7 +91,6 @@ export const texts = {
       `${shown} of ${all} ${all === 1 ? 'expense' : 'expenses'} · ${total} · ${order}`,
     // Filters and sorting (phase 7, feature 3)
     filterMonth: 'Month',
-    allMonths: 'All months',
     filterCategory: 'Category',
     allCategories: 'All categories',
     search: 'Search',

@@ -2,15 +2,16 @@
 // filters (month, category, search) and sorting (phase 7, feature 3).
 // Designs: "02 Expenses", "Expenses · no expenses yet", "Expenses · form errors + delete"
 // and "Server not reachable" on the canvas.
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useId, useState, type FormEvent } from 'react'
 import { api, OfflineError, type Category, type Expense } from '../api'
+import { MonthPicker } from '../components/MonthPicker'
 import { Button, CategoryTag, Field, OfflineNotice, PageHeader } from '../components/ui'
 import { checkDraft, draftFromExpense, emptyDraft, type Draft, type DraftErrors } from '../expenseDraft'
 import {
   hasFilters, loadView, matches, monthsOf, nextSort, noFilters, saveView, sortExpenses, splitMatches,
   type Filters, type SortKey, type View,
 } from '../expenseView'
-import { formatDate, formatEuro, formatMonth } from '../format'
+import { formatDate, formatEuro } from '../format'
 import { texts, type ScreenId } from '../texts'
 
 const t = texts.expenses
@@ -225,7 +226,7 @@ function ExpenseList({ expenses, categories, view, onViewChange, hiddenNote, onU
   const setFilters = (change: Partial<Filters>) => onViewChange({ ...view, filters: { ...view.filters, ...change } })
   const clearFilters = () => {
     onViewChange({ ...view, filters: noFilters })
-    focusLater('.filter-bar .f-month select')
+    focusLater('.filter-bar .f-month button')
   }
   const sortBy = (key: SortKey) => onViewChange({ ...view, sort: nextSort(view.sort, key) })
   const describe = (e: Expense) =>
@@ -468,14 +469,15 @@ function FilterBar({ expenses, categories, view, filtered, onFilters, onSort, on
   onClear: () => void
 }) {
   const f = view.filters
-  const months = monthsOf(expenses)
-  if (f.month && !months.includes(f.month)) months.unshift(f.month) // a chosen month whose expenses were deleted
+  const monthLabelId = useId()
   const set = (on: boolean, name: string) => (on ? `${name} is-set` : name)
   return (
     <div className="filter-bar">
-      <Field className={set(f.month !== '', 'f-month')} label={t.filterMonth} value={f.month}
-        options={[{ value: '', label: t.allMonths }, ...months.map((m) => ({ value: m, label: formatMonth(m) }))]}
-        onValueChange={(month) => onFilters({ month })} />
+      <div className={set(f.month !== '', 'sl-field f-month')}>
+        <span className="sl-field-label" id={monthLabelId}>{t.filterMonth}</span>
+        <MonthPicker value={f.month} months={monthsOf(expenses)} onPick={(month) => onFilters({ month })}
+          labelId={monthLabelId} withAll className="sl-field-control month-trigger-field" />
+      </div>
       <Field className={set(f.category !== '', 'f-category')} label={t.filterCategory} value={f.category}
         options={[
           { value: '', label: t.allCategories },
