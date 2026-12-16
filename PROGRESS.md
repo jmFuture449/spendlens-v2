@@ -131,6 +131,9 @@ _Choices made along the way, and why. Newest at the bottom._
 | 2026-12-16 | New category Drugstore (dm, Rossmann, cosmetics, perfume, skin care, toiletries), taken out of Groceries | Drugstore shopping is its own kind of spending | Jacqueline decided |
 | 2026-12-16 | Amazon defaults to Leisure (fixed rule in `PAYMENT_DEFAULTS`, `backend/app/categorizer.py`); PayPal without shop and Klarna stay Uncategorized | The bank file never says what was bought on Amazon; in Jacqueline's household it's mostly leisure or hobby | Jacqueline decided |
 | 2026-12-16 | Colours for the 5 new categories: Clothing `#b0656f`, Drugstore `#8f7bb0`, Insurance `#3c766d`, Phone & internet `#4a5590`, Savings & investments `#6c4a33` (`frontend/src/styles/tokens.css`); also in the SpendLens design system on claude.ai (`tokens.json`, README, `bundle.js`, CategoryTag preview) since 2026-12-16 | Muted like the others, ≥ 3:1 on paper, away from red/orange/green warning colours | Jacqueline chose them from Claude's mock |
+| 2026-12-16 | AI categorization done for now; 1.5 h more logged (phase 7: 3.5 of at most 7.5 h) | Works with real data | Jacqueline decided |
+| 2026-12-16 | Real database checked (integrity ok, 109 expenses Oct–Nov, 12 categories); the 3 pairs of identical rows were in the bank files from the first import, not made by the scripts. The three backups were deleted | Bank files are the real source; backups held real data in a temp folder | Jacqueline decided; check by Claude |
+| 2026-12-16 | Phase 7, feature 3: sorting and filtering the expense list: filters month, category (incl. Uncategorized), search text; sorting by clicking column headers (phone: "Sort by" menu); totals line of the filtered rows; frontend only | The list is hard to check with real data | Jacqueline decided |
 
 ## Gotchas
 _Things that went wrong once and shouldn't again._
