@@ -2,12 +2,12 @@
 // Designs: "01 Summary", "Summary · empty month + budget error" and "Summary · loading" on the canvas.
 import { useCallback, useEffect, useState } from 'react'
 import { api, OfflineError, type Expense, type MonthSummary, type SummaryLine } from '../api'
-import { BudgetInput, type SaveState } from '../components/BudgetInput'
 import { MonthPicker } from '../components/MonthPicker'
-import { CategoryTag, OfflineNotice, PageHeader } from '../components/ui'
+import { Button, CategoryTag, OfflineNotice, PageHeader } from '../components/ui'
 import { monthsOf } from '../expenseView'
-import { currentMonth, formatEuro, formatMonth, shiftMonth } from '../format'
+import { centsToInput, currentMonth, formatEuro, formatMonth, parseEuro, shiftMonth } from '../format'
 import { texts, type ScreenId } from '../texts'
+import { mayLeave, setUnsaved } from '../unsavedChanges'
 
 const t = texts.summary
 
@@ -61,11 +61,12 @@ export function SummaryScreen({ onNavigate }: { onNavigate: (screen: ScreenId) =
   }, [month, reloadCount])
 
   const changeMonth = (step: number) => {
+    if (!mayLeave()) return // unsaved budgets: the person chose to stay
     setLoad({ state: 'loading' })
     if (month !== null) setMonth(shiftMonth(month, step))
   }
   const pickMonth = (picked: string) => {
-    if (picked === month) return
+    if (picked === month || !mayLeave()) return
     setLoad({ state: 'loading' })
     setMonth(picked)
   }
@@ -196,9 +197,8 @@ function Stat(props: { label: string; value: string; note: string; tone?: 'posit
 }
 
 /** Status text and colour for one category line */
-function lineStatus(line: SummaryLine, save: SaveState) {
-  if (save === 'saving') return { text: t.saving, over: false }
-  if (save === 'error') return { text: t.notSaved, over: true }
+function lineStatus(line: SummaryLine, notSaved: boolean) {
+  if (notSaved) return { text: t.notSaved, over: true }
   if (line.category_id === null) return { text: t.notInBudget, over: false }
   if (line.limit_cents === null) return { text: t.noBudgetSet, over: false }
   if (line.over_budget) return { text: t.overBy(formatEuro(line.spent_cents - line.limit_cents)), over: true }
@@ -221,42 +221,162 @@ function Bar({ line }: { line: SummaryLine }) {
   )
 }
 
-function BudgetSection({ summary, month, onSaved }: { summary: MonthSummary; month: string; onSaved: () => void }) {
-  // Remember which rows are saving or failed, so the Status column can say so.
-  const [saveStates, setSaveStates] = useState<Record<number, SaveState>>({})
-  const setSave = (id: number, state: SaveState) => setSaveStates((s) => ({ ...s, [id]: state }))
+/** After the screen changes, focus the first *visible* match (the table and the phone list both exist). */
+function focusLater(selector: string) {
+  requestAnimationFrame(() => {
+    const visible = [...document.querySelectorAll<HTMLElement>(selector)].find((el) => el.offsetParent !== null)
+    visible?.focus()
+  })
+}
 
-  // A fresh month starts with clean save states.
+/** The budget table. Budgets are plain text; "Edit budgets" turns them all into fields (phase 7, feature 4). */
+function BudgetSection({ summary, month, onSaved }: { summary: MonthSummary; month: string; onSaved: () => void }) {
+  const [editing, setEditing] = useState(false)
+  const [drafts, setDrafts] = useState<Record<number, string>>({}) // what is typed, per category id
+  const [errors, setErrors] = useState<Record<number, string>>({})
+  const [failed, setFailed] = useState<number[]>([]) // category ids whose save failed
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('') // "Budgets saved." or what went wrong
+
+  // Another month starts outside edit mode (leaving was already confirmed, see mayLeave).
   const [shownMonth, setShownMonth] = useState(month)
   if (shownMonth !== month) {
     setShownMonth(month)
-    setSaveStates({})
+    setEditing(false)
+    setErrors({})
+    setFailed([])
+    setMessage('')
   }
 
-  const budgetInput = (line: SummaryLine, labelled: 'aria' | 'visible') =>
-    line.category_id === null ? null : (
-      <BudgetInput
-        // a new key when the saved budget changes, so the field shows the stored value
-        key={`${month}-${line.category_id}-${line.limit_cents}`}
-        month={month}
-        line={line}
-        labelled={labelled}
-        onState={(state) => setSave(line.category_id!, state)}
-        onSaved={onSaved}
+  const lines = summary.categories.filter((l) => l.category_id !== null)
+  const stored = (l: SummaryLine) => (l.limit_cents === null ? '' : centsToInput(l.limit_cents))
+  const draftOf = (l: SummaryLine) => drafts[l.category_id!] ?? stored(l)
+  const changed = editing && lines.some((l) => draftOf(l).trim() !== stored(l))
+
+  // Tell the guard whether there is something to lose; leaving the screen clears it.
+  useEffect(() => setUnsaved(changed), [changed])
+  useEffect(() => () => setUnsaved(false), [])
+
+  const startEdit = () => {
+    setDrafts(Object.fromEntries(lines.map((l) => [l.category_id!, stored(l)])))
+    setErrors({})
+    setFailed([])
+    setMessage('')
+    setEditing(true)
+    focusLater('.budgets .budget-input')
+  }
+  const stopEdit = (note = '') => {
+    setEditing(false)
+    setErrors({})
+    setFailed([])
+    setMessage(note)
+    setUnsaved(false)
+    focusLater('[data-edit-budgets]')
+  }
+
+  async function save() {
+    // 1. Check every amount first: one wrong amount means nothing is saved.
+    const found: Record<number, string> = {}
+    const toSave: { id: number; cents: number }[] = []
+    for (const l of lines) {
+      const id = l.category_id!
+      const text = draftOf(l).trim()
+      if (text === stored(l)) continue
+      if (text === '') {
+        // The backend can't remove a budget, only change it, so an empty field is refused once one exists.
+        if (l.limit_cents !== null) found[id] = t.budgetZero
+        continue
+      }
+      const cents = parseEuro(text)
+      if (cents === null) found[id] = t.budgetInvalid
+      else if (cents === 0) found[id] = t.budgetZero
+      else if (cents !== l.limit_cents) toSave.push({ id, cents })
+    }
+    setErrors(found)
+    if (Object.keys(found).length > 0) {
+      focusLater('.budgets [aria-invalid="true"]') // jump to the first field to fix
+      return
+    }
+    if (toSave.length === 0) return stopEdit()
+
+    // 2. One request per changed budget, all at once. If some fail, the others are still saved.
+    setBusy(true)
+    const results = await Promise.allSettled(toSave.map((b) => api.setBudget(month, b.id, b.cents)))
+    setBusy(false)
+    onSaved() // reload the summary, so bars and status show the new budgets
+    const failedIds = toSave.filter((_, i) => results[i].status === 'rejected').map((b) => b.id)
+    if (failedIds.length === 0) return stopEdit(t.budgetsSaved)
+    // Show saved amounts tidied ("70" -> "70,00"); keep the failed ones as typed, to try again.
+    setDrafts((d) => ({ ...d, ...Object.fromEntries(toSave.filter((b) => !failedIds.includes(b.id)).map((b) => [b.id, centsToInput(b.cents)])) }))
+    setFailed(failedIds)
+    const offline = results.some((res) => res.status === 'rejected' && res.reason instanceof OfflineError)
+    setMessage(offline ? `${t.budgetsNotSaved(failedIds.length)} ${texts.offline.title}` : t.budgetsNotSaved(failedIds.length))
+  }
+
+  /** The Budget cell: plain text, or a field in edit mode */
+  const budgetCell = (line: SummaryLine, labelled: 'aria' | 'visible') => {
+    if (line.category_id === null) return null
+    const id = line.category_id
+    if (!editing) {
+      return line.limit_cents === null ? <span className="muted">{t.noBudget}</span> : <span>{formatEuro(line.limit_cents)}</span>
+    }
+    const error = errors[id]
+    const fieldId = `budget-${labelled}-${id}`
+    const input = (
+      <input
+        id={fieldId}
+        className={error ? 'sl-field-control budget-input budget-input-invalid' : 'sl-field-control budget-input'}
+        type="text"
+        inputMode="decimal"
+        value={draftOf(line)}
+        placeholder={t.noBudget}
+        aria-label={labelled === 'aria' ? t.budgetFor(line.name) : undefined}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${fieldId}-err` : undefined}
+        onChange={(e) => setDrafts((d) => ({ ...d, [id]: e.target.value }))}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') save()
+          if (e.key === 'Escape') stopEdit()
+        }}
       />
     )
+    return (
+      <span className="budget-field">
+        {labelled === 'visible' ? (
+          <span className="budget-field-row">
+            <label htmlFor={fieldId} className="sl-field-label">{t.colBudget}</label>
+            {input}
+          </span>
+        ) : (
+          input
+        )}
+        {error && <span id={`${fieldId}-err`} className="sl-field-error">{error}</span>}
+      </span>
+    )
+  }
 
   return (
     <section className="budgets" aria-labelledby="bud-h">
-      <div className="section-head">
+      <div className="section-head budgets-head">
         <h2 id="bud-h">{t.budgetsTitle}</h2>
-        <p className="small-muted">{t.budgetsHint}</p>
+        <div className="budgets-actions">
+          {editing ? (
+            <>
+              <span className="small-muted">{t.budgetsHint}</span>
+              <Button onClick={save} disabled={busy}>{busy ? t.saving : t.saveBudgets}</Button>
+              <Button variant="link" onClick={() => stopEdit()} disabled={busy}>{t.cancel}</Button>
+            </>
+          ) : (
+            <Button variant="secondary" onClick={startEdit} data-edit-budgets="">{t.editBudgets}</Button>
+          )}
+        </div>
       </div>
+      <p role="status" className={failed.length ? 'budgets-message status-over' : 'budgets-message small-muted'}>{message}</p>
 
       {/* Phone: one block per category */}
       <ul className="phone-list budget-list" aria-label={t.budgetsTitle}>
         {summary.categories.map((line) => {
-          const status = lineStatus(line, saveStates[line.category_id ?? -1])
+          const status = lineStatus(line, failed.includes(line.category_id ?? -1))
           return (
             <li key={line.category_id ?? 'none'}>
               <div className="row-between">
@@ -268,7 +388,7 @@ function BudgetSection({ summary, month, onSaved }: { summary: MonthSummary; mon
                 <span className={line.over_budget ? 'amount amount-over' : 'amount'}>
                   {formatEuro(line.spent_cents)} <span className="muted-normal">{t.spent}</span>
                 </span>
-                {budgetInput(line, 'visible') ?? <span className="small-muted">—</span>}
+                {budgetCell(line, 'visible') ?? <span className="small-muted">—</span>}
               </div>
             </li>
           )
@@ -281,7 +401,7 @@ function BudgetSection({ summary, month, onSaved }: { summary: MonthSummary; mon
 
       {/* Desktop: a table */}
       <div className="desktop-table">
-        <table className="sl-table budget-table">
+        <table className={editing ? 'sl-table budget-table is-editing' : 'sl-table budget-table'}>
           <thead>
             <tr>
               <th scope="col" style={{ width: '20%' }}>{t.colCategory}</th>
@@ -295,7 +415,7 @@ function BudgetSection({ summary, month, onSaved }: { summary: MonthSummary; mon
           </thead>
           <tbody>
             {summary.categories.map((line) => {
-              const status = lineStatus(line, saveStates[line.category_id ?? -1])
+              const status = lineStatus(line, failed.includes(line.category_id ?? -1))
               const none = line.category_id === null
               return (
                 <tr key={line.category_id ?? 'none'}>
@@ -304,7 +424,7 @@ function BudgetSection({ summary, month, onSaved }: { summary: MonthSummary; mon
                   </th>
                   <td>{!none && <Bar line={line} />}</td>
                   <td className={line.over_budget ? 'sl-amount amount-over' : 'sl-amount'}>{formatEuro(line.spent_cents)}</td>
-                  <td className="sl-amount">{budgetInput(line, 'aria') ?? <span className="muted">—</span>}</td>
+                  <td className="sl-amount">{budgetCell(line, 'aria') ?? <span className="muted">—</span>}</td>
                   <td className={status.over ? 'sl-amount status-over' : 'sl-amount muted'}>{status.text}</td>
                 </tr>
               )

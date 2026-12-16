@@ -261,3 +261,10 @@ select.cell-control { padding-right: 30px; background-position: right 10px cente
 .month-panel-all { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--rule); }
 .month-panel-all .text-link { font-size: 14px; font-weight: 400; }
 .month-panel-all .text-link.is-chosen { font-weight: 600; }
+
+/* Budget edit mode (phase 7, feature 4) */
+.budgets-head { align-items: center; }
+.budgets-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+.budgets-message { margin: 0; min-height: 18px; }
+.budgets-message:empty { display: none; }
+.budget-table.is-editing tbody td { padding-top: var(--space-2); padding-bottom: var(--space-2); }
