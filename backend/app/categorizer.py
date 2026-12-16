@@ -27,7 +27,9 @@ from app.models import Expense
 log = logging.getLogger(__name__)
 
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
-GEMINI_MODEL = "gemini-3.8-flash"  # free on the free tier, "Stable" (checked 2026-12-16)
+# Free tier, "Stable", Google's fastest model. gemini-3.8-flash was tried first but was
+# overloaded for free users (HTTP 503 / 60 s timeouts); this one answers in about 1 s (2026-12-16).
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 TIMEOUT_SECONDS = 20
 UNSURE = "unsure"
 
@@ -164,7 +166,7 @@ def _ask_gemini(prompt: str, schema: dict, api_key: str) -> str:
         "input": prompt,
         "store": False,  # Google doesn't keep this request for later turns
         "response_format": {"type": "text", "mime_type": "application/json", "schema": schema},
-        "generation_config": {"thinking_level": "low"},  # a simple task: little thinking, faster answer
+        "generation_config": {"thinking_level": "minimal"},  # a simple task: (almost) no thinking, fast answer
     }
     request = urllib.request.Request(
         GEMINI_URL,

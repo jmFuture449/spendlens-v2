@@ -117,7 +117,7 @@ In ING online banking, open the account's transactions (Umsatzanzeige), pick the
 New expenses that arrive without a category are sorted automatically during the import:
 
 1. **Earlier choices first:** if an expense with the same payee already has a category (capitals don't matter), the new one gets the category of the most recent one. So when you correct a category by hand, the next import uses your choice.
-2. **Then the AI:** the remaining payees go to Google's Gemini API (free tier, model `gemini-3.8-flash`) in one request. The AI may only answer with one of the categories, or "unsure"; unsure rows stay "Uncategorized".
+2. **Then the AI:** the remaining payees go to Google's Gemini API (free tier, model `gemini-3.5-flash-lite`) in one request. The AI may only answer with one of the categories, or "unsure"; unsure rows stay "Uncategorized".
 
 The Import screen says how many expenses were sorted. You can change any category on the Expenses screen.
 
