@@ -9,7 +9,7 @@ Built as the final project of an AI Engineering training, with AI-assisted devel
 SpendLens has three screens:
 
 1. **Summary:** pick a month and see the total spent, how many budgets you went over, and spending without a category. For each category: what you spent, your budget (type it straight into the table) and how much is left or over.
-2. **Expenses:** add, edit and delete expenses. Mistakes (a date that doesn't exist, a missing description, a negative amount) are explained next to the field.
+2. **Expenses:** add, edit and delete expenses. Mistakes (a date that doesn't exist, a missing description, a negative amount) are explained next to the field. Filter the list by month, by category (or "Uncategorized", to find what still needs a category) and by part of the description; click a column heading to sort by it, again to reverse (on a phone: the "Sort by" menu). The line above the list says what you see, e.g. "4 of 15 expenses · 321,10 € · amount, highest first". Filters stay while the app is open and reset when you reload the page.
 3. **Import:** drop in a CSV file, in SpendLens's own format or an ING bank export as it is. Good rows are imported; broken rows are listed with the row number and what's wrong, so one bad line never stops the whole file. Rows imported before are skipped, so importing the same file twice doesn't double your expenses.
 
 Your data stays on your computer, in a single SQLite file (`backend/spendlens.db`). There are no accounts and nothing is sent anywhere.
@@ -76,6 +76,7 @@ The app starts empty. To see it with data, import a made-up bank statement:
 1. Open **Import** and choose `backend\tests\fixtures\statement_2026-11.csv` (15 expenses from November 2026).
 2. Open **Summary** and click ← or → until you reach **November 2026**.
 3. Type a budget for a few categories, for example 350 for Groceries and 80 for Eating out, and see which ones go over.
+4. Open **Expenses**, type `frisch` into Search and click **Amount** to see the four Supermarkt Frisch receipts, highest first.
 
 To see how the importer handles mistakes, import `mixed_demo.csv` from the same folder: 12 rows are imported and 3 broken rows are listed with the reason.
 
@@ -147,7 +148,7 @@ Run these from the project folder.
 npm test
 ```
 
-**Browser tests** (6 tests with Playwright that click through all three screens). The first time, download the test browser:
+**Browser tests** (9 tests with Playwright that click through all three screens, filters and sorting included). The first time, download the test browser:
 
 ```cmd
 npx --prefix frontend playwright install chromium
@@ -192,6 +193,7 @@ spendlens-v2/
       screens/      # Summary, Expenses, Import
       components/   # shared pieces such as the sidebar and budget field
       api.ts        # talks to the backend
+      expenseView.ts # filters and sorts the expense list (in the browser)
       texts.ts      # the texts shown in the app
     e2e/            # Playwright browser tests
   PLAN.md           # scope, API, phases and time log

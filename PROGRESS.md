@@ -14,11 +14,11 @@ Ask Claude to "start the app with the test database": Claude starts a backend on
 
 ### How to run the browser tests
 Stop `npm run backend` first (port 8001 must be free; `npm run frontend` may keep running). Then, from the project folder:
-- `npm run e2e`: runs the 6 Playwright tests, shows ok or x per test (about 10 seconds)
+- `npm run e2e`: runs the 9 Playwright tests, shows ok or x per test (about 10 seconds)
 - `npm run e2e-watch`: opens Playwright's window to watch each step
 - `npm run e2e-report`: opens the report of the last run
 
-Each test starts from fresh November data, so you can rerun any single test. Last result: **6 passed** on 2026-12-16 (run by Jacqueline after the AI categorization); earlier **6 passed** on 2026-12-15, and 12 passed with every test run twice. (Source: `npm run e2e` run by Claude)
+Each test starts from fresh November data, so you can rerun any single test. Last result: **9 passed** on 2026-12-16 (run by Claude after adding the filter and sort tests); before that 6 passed on 2026-12-16 (run by Jacqueline after the AI categorization); earlier **6 passed** on 2026-12-15, and 12 passed with every test run twice. (Source: `npm run e2e` run by Claude)
 
 ## Decisions
 _Choices made along the way, and why. Newest at the bottom._
@@ -222,3 +222,4 @@ _One line per session: what got done._
 | 2026-12-16 | Built (tests first): Drugstore category, Amazon default Leisure, colours for the 5 new categories; 188 backend tests pass |
 | 2026-12-16 | One-time re-sort of Groceries and Uncategorized rows in Jacqueline's real database (backup first, outside the project): 5 moved to Drugstore (dm, Rossmann, Flaconi, Paula's Choice), 17 Amazon to Leisure; 4 PayPal rows without a shop stay Uncategorized. Colours checked read-only on her running Summary screen; `npm run e2e` not run (her backend held port 8001) |
 | 2026-12-16 | Jacqueline ran `npm run e2e`: 6 passed. The 5 new category colours added to the SpendLens design system on claude.ai (tokens, README, bundle colour map, CategoryTag preview) |
+| 2026-12-16 | Built phase 7, feature 3 (browser test first): filters month, category (incl. Uncategorized) and search with highlighted matches, sorting by clicking column headings (phone: "Sort by" menu), totals line of the filtered rows, note when a new or edited expense is hidden by the filters; filters kept while the app is open. Logic in `frontend/src/expenseView.ts`. `npx tsc -b` and lint ok, `npm run e2e` 9 passed (3 new in `05-expense-filters.spec.ts`); checked by Claude in the browser on the test data, desktop and phone |

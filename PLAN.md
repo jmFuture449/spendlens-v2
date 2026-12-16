@@ -164,7 +164,7 @@ Added 2026-12-15 (Jacqueline decided). Phases 1–5 took 12.5 of the planned 20 
      - **Sorting:** click the column headers Date, Description, Category, Amount; clicking again reverses. Default: newest date first, as today. On phones, where the list has no headers, a small "Sort by" menu instead.
      - **Totals of the filtered list:** e.g. "17 of 109 expenses · 412,30 €".
      - **Frontend only:** the list is small enough to filter and sort in the browser; `GET /expenses` stays as it is.
-     *Done when:* the three filters and the sorting work on desktop and phone, the totals line matches the filtered rows, adding, editing and deleting still work with a filter on, tests pass (`npm test`, `npm run e2e` with a new browser test), README updated.
+     *Done when:* the three filters and the sorting work on desktop and phone, the totals line matches the filtered rows, adding, editing and deleting still work with a filter on, tests pass (`npm test`, `npm run e2e` with a new browser test), README updated. **Status:** built 2026-12-16, all of this met (`npm run e2e`: 9 passed); waiting for Jacqueline's check with her real data.
 
 ---
 
