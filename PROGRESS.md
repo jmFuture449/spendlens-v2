@@ -18,7 +18,7 @@ Stop `npm run backend` first (port 8001 must be free; `npm run frontend` may kee
 - `npm run e2e-watch`: opens Playwright's window to watch each step
 - `npm run e2e-report`: opens the report of the last run
 
-Each test starts from fresh November data, so you can rerun any single test. Last result: **6 passed** on 2026-12-15, and 12 passed with every test run twice. (Source: `npm run e2e` run by Claude)
+Each test starts from fresh November data, so you can rerun any single test. Last result: **6 passed** on 2026-12-16 (run by Jacqueline after the AI categorization); earlier **6 passed** on 2026-12-15, and 12 passed with every test run twice. (Source: `npm run e2e` run by Claude)
 
 ## Decisions
 _Choices made along the way, and why. Newest at the bottom._
@@ -146,6 +146,7 @@ _Things that went wrong once and shouldn't again._
 - `gemini-3.8-flash` was overloaded for free-tier users (HTTP 503 "high demand", requests hanging 60–90 s) on 2026-12-16; `gemini-3.5-flash-lite` with `thinking_level: minimal` answered the same request in about 1 s. If the AI line says it couldn't be reached, Google may be busy: the model is one constant in `backend/app/categorizer.py`. (Source: Claude's test calls with made-up payees)
 - A terminal copies the Windows settings from the program that opened it (VS Code, Windows Terminal), so after `setx` a new tab can still miss the key. A cmd opened with Windows key + R → `cmd` has it; check with `if defined GEMINI_API_KEY (echo set) else (echo not set)`. (Source: Jacqueline's test, 2026-12-16)
 - PayPal rows imported before 2026-12-16 are stored with the plain PayPal payee. Re-importing those months gives the same rows a new description (`PayPal: <shop>`), so the duplicate check also accepts a PayPal expense with the same date and amount (`_already_there` in `backend/app/importer.py`). The old rows keep their plain description. (Source: `backend/tests/test_import_ing.py`)
+- ING changes some characters in the PayPal shop name: `+` and `'` become `.`, and spaces can appear inside words ("King.s Pizza", "Sammelkartenmarkt GmbH . Co KG"). So the same shop paid directly and via PayPal has two different descriptions, and earlier choices are not shared between them. (Source: one-time re-sort, 2026-12-16)
 - Old tests compared the whole import answer (`== {"imported": …, "errors": …}`); since the answer has the AI fields too, they compare `counts(result)` instead. (Source: `backend/tests/test_import_api.py`)
 
 ## Session log
@@ -211,3 +212,4 @@ _One line per session: what got done._
 | 2026-12-16 | Real test with Jacqueline's key and made-up data (ING test file, throwaway database): `gemini-3.8-flash` overloaded (503, timeouts), switched to `gemini-3.5-flash-lite`: 6 of 6 categorized in about 1 s. Logged 2 h for phase 7 (Jacqueline's figure) |
 | 2026-12-16 | Jacqueline's backend didn't see the key (terminal started before `setx`; fixed with a fresh cmd via Win+R). One-time run of `categorizer.categorize` on her real database (backup first, outside the project): 109 of 109 old Uncategorized expenses sorted (61 Other, 22 Groceries, 9 Leisure, 7 Rent, 4 Transport, 4 Eating out, 2 Health); she reviews them on the Expenses screen |
 | 2026-12-16 | Jacqueline reviewed the sorted rows: PayPal gives no clue, clothes had no category. Built (tests first): payment services stay Uncategorized, PayPal shop name from the purpose text, 4 new categories, clearer AI hints; 182 backend tests pass |
+| 2026-12-16 | Jacqueline ran `npm run e2e`: 6 passed. One-time re-sort of her real database with the new rules (backup first, outside the project): 13 old PayPal rows got their shop name from her two ING files, the 61 "Other" rows were sorted again: 40 got a category (e.g. Clothing 6, Insurance 8, Phone & internet 6, Savings & investments 6), 21 stay Uncategorized (17 Amazon, 4 PayPal without a shop name), 1 stays Other (cash withdrawal) |
