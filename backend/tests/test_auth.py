@@ -73,3 +73,30 @@ def test_right_password_works(client, with_password):
 def test_test_page_stays_reachable(client, with_password):
     """/docs shows no data; it has an "Authorize" button to enter the password."""
     assert client.get("/docs").status_code == 200
+
+
+def test_hosted_frontend_may_call_the_api():
+    """The browser asks first (a CORS "preflight") whether GitHub Pages may send the password."""
+    import importlib
+    import os
+
+    from fastapi.testclient import TestClient
+
+    import app.main
+
+    os.environ["SPENDLENS_FRONTEND_URL"] = "https://example.github.io/"
+    try:
+        main = importlib.reload(app.main)  # the setting is read when the app is built
+        response = TestClient(main.app).options(
+            "/categories",
+            headers={
+                "Origin": "https://example.github.io",
+                "Access-Control-Request-Method": "GET",
+                "Access-Control-Request-Headers": "authorization",
+            },
+        )
+        assert response.status_code == 200
+        assert response.headers["access-control-allow-origin"] == "https://example.github.io"
+    finally:
+        del os.environ["SPENDLENS_FRONTEND_URL"]
+        importlib.reload(app.main)

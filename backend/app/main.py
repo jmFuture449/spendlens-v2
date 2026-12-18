@@ -4,6 +4,7 @@ Routes stay thin: they translate HTTP to function calls and back.
 Business logic lives in db.py, importer.py and reports.py.
 """
 
+import os
 import sqlite3
 from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
@@ -52,9 +53,12 @@ app = FastAPI(title="SpendLens API", lifespan=lifespan, dependencies=[Depends(re
 
 # The React dev server runs on a different port (5173) than this API (8001).
 # Browsers block such cross-origin calls unless the API explicitly allows them.
+# The hosted frontend (GitHub Pages, phase 8) is allowed through the server setting
+# SPENDLENS_FRONTEND_URL, e.g. https://jmfuture449.github.io (no path, no slash at the end).
+hosted_frontend = os.environ.get("SPENDLENS_FRONTEND_URL", "").strip().rstrip("/")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=["http://localhost:5173"] + ([hosted_frontend] if hosted_frontend else []),
     allow_methods=["*"],
     allow_headers=["*"],
 )
