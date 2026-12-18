@@ -123,7 +123,7 @@ When the server has a password set (`SPENDLENS_PASSWORD`, hosted version only), 
 | 5 | Frontend: 3 screens | 7 | Everything can be demoed in the browser | ☑ |
 | 6 | Buffer, README, presentation prep; Playwright browser tests (~1.5 h, added 2026-12-14) | 4 | `npm run e2e` passes; README explains setup and use | ☑ |
 | 7 | Extra features (added 2026-12-15, chosen later from "Ideas for later" or the stretch goal) | ≤ 7.5 | The chosen features work in the browser, have tests, `npm test` and `npm run e2e` pass, README updated | ☑ |
-| 8 | Hosting: demo mode, shared password, Render + GitHub Pages, GitHub Actions (added 2026-12-16) | ≤ 4.5 | See "Phase 8: hosting" below | ☐ |
+| 8 | Hosting: demo mode, shared password, Render + GitHub Pages, GitHub Actions (added 2026-12-16) | ≤ 4.5 | See "Phase 8: hosting" below | ☑ |
 |   | **Total** | **24** | Phases 7 and 8 only use time saved in phases 1–6 | |
 
 **Finish and test the backend (phases 2–4) before writing any React.**
@@ -180,7 +180,7 @@ Added 2026-12-15 (Jacqueline decided). Phases 1–5 took 12.5 of the planned 20 
      *Done when:* edit, save and cancel work on desktop and phone, a wrong amount blocks saving with a message, leaving with unsaved changes asks first, tests pass (`npm run e2e` with the budget test rewritten), README updated. **Status:** built 2026-12-16, all of this met (`npm run e2e`: 12 passed); waiting for Jacqueline's check.
 
 ### Phase 8: hosting
-Added 2026-12-16, planned 2026-12-18 (Jacqueline decided). The tutor asked for a hosted version (suggested: GitHub Actions). Budget: the **4.5 h** left of the 24 h. Branch `phase-8-hosting`.
+Added 2026-12-16, planned 2026-12-18 (Jacqueline decided). The tutor asked for a hosted version (suggested: GitHub Actions). Budget: the **4.5 h** left of the 24 h. Built on branch `phase-8-hosting` (merged into `main` and deleted 2026-12-18).
 
 - **Demo data only, never real data.** The same code runs in two places. With the setting `SPENDLENS_DEMO=1` (only on the server), the backend uses a separate database file and fills it with the made-up statements for October to December 2026 (`backend/tests/fixtures/statement_2026-*.csv`) and the six sample budgets every time it starts. Jacqueline's `backend/spendlens.db` stays on her laptop (`*.db` is in `.gitignore`, so it never reaches GitHub or the server). The demo filling never calls the AI.
 - **Where it runs:**
@@ -189,7 +189,7 @@ Added 2026-12-16, planned 2026-12-18 (Jacqueline decided). The tutor asked for a
   - **Tests:** a second GitHub Actions workflow runs `pytest` and the frontend build (type check) on every push.
 - **One shared password, no user accounts** (changes "Login / user accounts" in Out of scope; Jacqueline decided 2026-12-18). Its job is to protect Jacqueline's **Gemini free quota**, since the AI categorization also runs online, and to keep strangers from changing the demo. The password is a setting on Render (`SPENDLENS_PASSWORD`), never in the code. If it is set, every API call needs it (header `Authorization: Bearer <password>`), otherwise the answer is 401. Without it (on the laptop) nothing changes. The frontend asks for it once and keeps it until the browser tab is closed (`sessionStorage`).
 - **"Waking up" message**, hosted version only: if the server doesn't answer within a few seconds, the app says it is waking up and keeps trying for about a minute. Locally the existing "backend isn't running" message stays as it is.
-- **Done when:** the hosted frontend opens, asks for the password, shows the demo data and can import a CSV with AI categorization; a wrong or missing password gets 401; the backend never touches the real database; `npm test` and `npm run e2e` pass locally and the test workflow is green on GitHub; README explains the setup.
+- **Done when:** the hosted frontend opens, asks for the password, shows the demo data and can import a CSV with AI categorization; a wrong or missing password gets 401; the backend never touches the real database; `npm test` and `npm run e2e` pass locally and the test workflow is green on GitHub; README explains the setup. **Status:** done 2026-12-18 (Jacqueline's OK): live at `https://jmfuture449.github.io/spendlens-v2/` with the backend on Render; Jacqueline checked password, demo data and import online; `npm test` 213 passed, `npm run e2e` 12 passed, both GitHub Actions workflows green.
 
 ---
 
