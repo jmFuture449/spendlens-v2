@@ -148,7 +148,7 @@ Without a key, or when the AI can't be reached, the import works as before and t
 
 Run these from the project folder.
 
-**Backend tests** (188 tests with pytest, mostly the CSV importer's edge cases, ING exports and the automatic categories included):
+**Backend tests** (213 tests with pytest, mostly the CSV importer's edge cases, ING exports, the automatic categories, the demo mode and the password included). GitHub Actions runs them too, on every push (see [Hosted demo](#hosted-demo)):
 
 ```cmd
 npm test
@@ -173,6 +173,62 @@ Two more commands for the browser tests:
 - `npm run e2e-watch` opens Playwright's window: click a test, then a step, to replay what the browser saw.
 - `npm run e2e-report` opens the report of the last run.
 
+## Hosted demo
+
+A demo version runs online, for showing the project without installing anything. It **only ever holds made-up data**: your own `backend\spendlens.db` stays on your computer (`*.db` is in `.gitignore`, so it never reaches GitHub or the server).
+
+| Part | Where | How it gets there |
+|---|---|---|
+| Frontend | GitHub Pages: `https://jmfuture449.github.io/spendlens-v2/` | GitHub Actions builds and publishes it after every push to `main` (`.github/workflows/deploy-frontend.yml`) |
+| Backend | Render, free plan | Render builds it from the GitHub repo after every push to `main` |
+| Tests | GitHub Actions | Every push runs the backend tests and the frontend build (`.github/workflows/tests.yml`) |
+
+What's different online:
+
+- **Demo data.** The setting `SPENDLENS_DEMO=1` makes the backend use its own database and fill it with the made-up statements for October to December 2026 every time it starts. Changes made by visitors are gone after the next restart.
+- **Password.** The setting `SPENDLENS_PASSWORD` protects the demo, and your Gemini free quota, from strangers. The app asks for it once per browser tab. There are no user accounts; everyone who has the password sees the same demo.
+- **Waking up.** Render's free plan goes to sleep when nobody uses it. The first visit after a break shows "Waking up the server…" for up to a minute.
+
+On your computer none of these settings exist, so the app works exactly as before.
+
+### Setting it up (once)
+
+**1. Choose a password.** Use a long one (it's the only lock). To make a random one:
+
+```cmd
+backend\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(16))"
+```
+
+**2. Backend on Render.** On [render.com](https://render.com), sign in with GitHub, then **New → Web Service** and pick the `spendlens-v2` repository:
+
+| Field | Value |
+|---|---|
+| Branch | `main` |
+| Language | Python 3 |
+| Build Command | `pip install -r backend/requirements.txt` |
+| Start Command | `uvicorn app.main:app --app-dir backend --host 0.0.0.0 --port $PORT` |
+| Instance Type | Free |
+
+Under **Environment Variables** add:
+
+| Key | Value |
+|---|---|
+| `PYTHON_VERSION` | `3.12.10` |
+| `SPENDLENS_DEMO` | `1` |
+| `SPENDLENS_PASSWORD` | your password from step 1 |
+| `SPENDLENS_FRONTEND_URL` | `https://jmfuture449.github.io` (no path, no slash at the end) |
+| `GEMINI_API_KEY` | your Gemini key (leave it out to switch the AI off online) |
+
+After the first deploy, Render shows the backend's address, e.g. `https://spendlens-api.onrender.com`. Opening `<address>/categories` in the browser should answer `{"detail":"password missing or wrong"}`: the server runs and the password works.
+
+**3. Frontend on GitHub Pages.** In the repository on GitHub:
+
+- **Settings → Pages → Source:** "GitHub Actions".
+- **Settings → Secrets and variables → Actions → Variables → New repository variable:** name `SPENDLENS_API_URL`, value the Render address from step 2 (no slash at the end).
+- **Actions → Deploy frontend → Run workflow** (afterwards it runs by itself after every push to `main`).
+
+Then open `https://jmfuture449.github.io/spendlens-v2/` and enter the password.
+
 ## How it's built
 
 | Part | Technology |
@@ -193,15 +249,18 @@ spendlens-v2/
       importer.py   # reads CSV files (own format or ING export): valid rows plus a list of row errors
       categorizer.py # sorts new uncategorized expenses: earlier choices, then the Gemini API
       reports.py    # monthly summary and over-budget checks
+      demo.py       # demo mode for the hosted version: made-up data in its own database
+      auth.py       # the shared password of the hosted version
     tests/          # pytest tests, test CSV files, the browser-test backend
   frontend/
     src/
       screens/      # Summary, Expenses, Import
       components/   # shared pieces such as the sidebar and the month picker
-      api.ts        # talks to the backend
+      api.ts        # talks to the backend (sends the password in the hosted version)
       expenseView.ts # filters and sorts the expense list (in the browser)
       texts.ts      # the texts shown in the app
     e2e/            # Playwright browser tests
+  .github/workflows/ # GitHub Actions: tests, frontend to GitHub Pages
   PLAN.md           # scope, API, phases and time log
   PROGRESS.md       # decisions, gotchas and session log
 ```
@@ -217,9 +276,11 @@ spendlens-v2/
 | PUT | `/budgets/{month}/{category_id}` | Set a category's budget for a month, e.g. `/budgets/2026-11/1` |
 | GET | `/categories` | The thirteen categories |
 
+In the hosted version every path needs the password as the header `Authorization: Bearer <password>`; without it the answer is 401. On the test page `/docs`, click **Authorize** to enter it.
+
 ## Not included
 
-On purpose, to fit the 24 hours: user accounts, charts, deleting a budget once it's set, adding your own categories, and running it on a server. Ideas for later are listed in [PLAN.md](PLAN.md).
+On purpose, to fit the 24 hours: user accounts (the hosted demo has one shared password), charts, deleting a budget once it's set, adding your own categories, and storing real data online. Ideas for later are listed in [PLAN.md](PLAN.md).
 
 ## How this was made
 
