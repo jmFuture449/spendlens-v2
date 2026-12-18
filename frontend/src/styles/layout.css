@@ -70,6 +70,8 @@
   .sl-dash { margin-top: var(--space-4); }
   .sl-stats { grid-template-columns: minmax(0, 1fr); }
   .sl-stat { border-left: 0; border-top: 1px solid var(--rule); padding: var(--space-4) 0; }
+  /* the row above already has a line on top: no second line over the first figure (phase 9) */
+  .sl-stat:first-child { border-top: 0; padding-top: 0; }
   .sl-stat-value { font-size: 40px; line-height: 44px; margin: var(--space-2) 0; }
   .desktop-table { display: none; }
   .phone-list { display: block; }
