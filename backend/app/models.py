@@ -6,6 +6,7 @@ with a clear 422 error if something doesn't fit, before our code runs.
 
 import re
 from datetime import date
+from typing import Literal
 
 from pydantic import BaseModel, StrictInt, field_validator
 
@@ -110,3 +111,41 @@ class MonthSummary(BaseModel):
     month: str
     total_cents: int
     categories: list[SummaryLine]
+
+
+# --- Dashboard (phase 9) -------------------------------------------------------
+
+class DashboardCategory(BaseModel):
+    name: str                 # "Uncategorized" for expenses without a category
+    cents: int                # spent this month so far
+    previous_cents: int       # spent on the same days of last month
+
+
+class MonthTotal(BaseModel):
+    month: str
+    total_cents: int
+
+
+class CategoryChange(BaseModel):
+    name: str
+    difference_cents: int     # this month minus the same days of last month
+
+
+class Dashboard(BaseModel):
+    month: str
+    previous_month: str
+    days_in_month: int
+    last_day: int                       # day of the newest expense this month, 0 = no expenses
+    total_cents: int
+    expense_count: int
+    fixed_cents: int                    # Rent, Utilities, Insurance, Phone & internet, Savings & investments
+    budget_cents: int                   # all budgets that apply this month
+    budget_left_cents: int              # budgets minus spending in budgeted categories (can be below 0)
+    budget_count: int
+    running_cents: list[int]            # this month added up day by day, days 1..last_day
+    previous_running_cents: list[int]   # last month added up day by day, every day
+    previous_same_days_cents: int       # last month, days 1..last_day
+    categories: list[DashboardCategory] # this month, biggest first
+    months: list[MonthTotal]            # last 6 months up to this one
+    trend: Literal["same", "more", "less", "no_previous"]
+    biggest_change: CategoryChange | None

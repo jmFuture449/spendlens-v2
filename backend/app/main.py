@@ -20,6 +20,7 @@ from app.models import (
     Budget,
     BudgetIn,
     Category,
+    Dashboard,
     Expense,
     ExpenseIn,
     ImportResult,
@@ -135,3 +136,9 @@ def put_budget(
 def get_summary(month: Month, conn: sqlite3.Connection = Depends(get_conn)) -> MonthSummary:
     """Totals per category for one month, with budgets and over-budget flags."""
     return reports.monthly_summary(conn, month)
+
+
+@app.get("/dashboard/{month}")
+def get_dashboard(month: Month, conn: sqlite3.Connection = Depends(get_conn)) -> Dashboard:
+    """Key figures, day-by-day totals, categories and the last 6 months (phase 9)."""
+    return reports.dashboard(conn, month)
