@@ -218,12 +218,12 @@ Added 2026-12-18 (Jacqueline decided). A new first screen with key figures and c
 
 ## Frontend screens (simple tabs, no routing)
 
-0. **Dashboard** – the newest month at a glance: 3 key figures, this month vs last month day by day, an insight sentence, where the money goes, last 6 months (phase 9, opens first since 2026-12-18)
-1. **Monthly summary** – month picker (← → step one month; the month name opens a month and year picker; opens on the newest month with expenses and keeps the chosen month while the app is open), totals per category, budgets per category ("Edit budgets" turns them into fields, Save / Cancel), over-budget in red (opened first until phase 9)
-2. **Expenses** – table with edit/delete + "add expense" form; filters (month or year, category, search) and sortable columns
-3. **Import** – file upload -> "12 imported, 3 rejected" + list of rejected rows with reasons
+1. **Dashboard** – the newest month at a glance: 3 key figures, this month vs last month day by day, an insight sentence, where the money goes, last 6 months (phase 9, opens first since 2026-12-18)
+2. **Monthly summary** – month picker (← → step one month; the month name opens a month and year picker; opens on the newest month with expenses and keeps the chosen month while the app is open), totals per category, budgets per category ("Edit budgets" turns them into fields, Save / Cancel), over-budget in red (opened first until phase 9)
+3. **Expenses** – table with edit/delete + "add expense" form; filters (month or year, category, search) and sortable columns
+4. **Import** – file upload -> "12 imported, 3 rejected" + list of rejected rows with reasons
 
-Order changed on 2026-12-11 (Jacqueline decided): summary first, then expenses, then import.
+Order changed on 2026-12-11 (Jacqueline decided): summary first, then expenses, then import. Since phase 9 (2026-12-18, Jacqueline decided) the dashboard comes first.
 
 ---
 
