@@ -21,7 +21,7 @@ Expense and budget management app for the AI Engineering training final project.
 - AI categorization of uncategorized expenses (~2 h, taken from the buffer). Now planned as phase 7, feature 2 (2026-12-15).
 
 ### Out of scope
-User accounts, CLI, router library, charts, UI component library, Docker, n8n workflow.
+User accounts, CLI, router library, chart libraries, UI component library, Docker, n8n workflow. (Charts drawn by hand in SVG and CSS are phase 9, Jacqueline decided 2026-12-18.)
 **Note (2026-12-16, updated 2026-12-18):** Jacqueline's tutor asked for the project to be hosted (suggested: GitHub Actions), so deployment is now **phase 8** (see "Phase 8: hosting" below). The hosted version only ever holds made-up demo data and is protected by **one shared password** (no user accounts, no login page per person); real bank data never goes online (Jacqueline decided).
 
 ### Ideas for later (phase 7 picks from these; the rest stay outside the 24 h)
@@ -36,13 +36,13 @@ User accounts, CLI, router library, charts, UI component library, Docker, n8n wo
 - **Month and year picker:** clicking the month name on the summary opens a picker to jump straight to a month and year; the ← → arrows stay for quick steps. Could also limit the range: today the arrows have no limit (the API accepts any year 0000–9999), so you can click into endless empty months. Nicer: mark or limit to months that have expenses, which needs a small backend addition (e.g. a list of months with data).
 - **FinTS bank connection** (Jacqueline decided to note it, 2026-12-15): fetch transactions straight from the bank with FinTS (formerly HBCI), the German online banking standard that many banks support (ING too), instead of downloading CSV files. Too big and risky for the 24 h: the app would handle the banking PIN and TAN approvals, every FinTS program must be registered with the Deutsche Kreditwirtschaft (free, takes days to weeks), and it needs a new library (`python-fints`).
 - **Tooltips for extra detail:** hovering (or keyboard-focusing) a key figure or bar shows more, e.g. "93 % of 350,00 € used". Only as an extra: labels stay on screen, because phones have no hover, and numbers without labels are hard to understand. Tooltips must also work with the keyboard and screen readers.
-- **Dashboard page with charts:** a 4th screen with visuals. Most useful first: spending per month over time (a trend the table can't show), then spending per category as horizontal bars (easier to compare than a pie chart with 8 slices). Needs data for several months (several `GET /summary` calls or a new backend function in `reports.py`). Fits together with the insight panel idea.
+- **Dashboard page with charts** (now phase 9, see below): a 4th screen with visuals. Most useful first: spending per month over time (a trend the table can't show), then spending per category as horizontal bars (easier to compare than a pie chart with 8 slices). Needs data for several months (several `GET /summary` calls or a new backend function in `reports.py`). Fits together with the insight panel idea.
 - **Dark mode:** a dark version of the interface, switchable or following the system setting. The design system's colours are named by role (`paper`, `ink`, `night` …), so this is mostly a second set of colour values plus a switch.
 - **Local AI model (Ollama)** (noted 2026-12-16): run the AI categorization on a model on your own computer, so payee names never leave it. Free, but needs a 2–5 GB model and 4–6 GB free RAM, is slower without a graphics card, and can't run on free hosting. Jacqueline decided against it for now (too much work for a small task).
 - **German version:** the interface is English for now, like the code, API and importer messages (Jacqueline decided, 2026-12-11). A German version needs all UI texts in one place (e.g. one file of texts per language), German category labels and a language switch; the database keeps the English category names.
 - **Insight panel:** the design system's dark `InsightCard` with one fact and one tip, e.g. "Your expenses rose by 3,7 % compared with October." Needs a month-to-month comparison, which the backend doesn't offer yet (new function in `reports.py`, or two `/summary` calls).
 - **"Last import" time:** the sidebar footer "Last import · 11.12.2026, 14:32". Needs the import time stored somewhere; the database has no such field yet.
-- **"Remaining" figure:** total budget minus total spent for the month, as a big figure on the summary screen. Can be worked out from `GET /summary/{month}`, but it's a new figure outside the 3 screens' spec.
+- **"Remaining" figure** (now phase 9, "Budget left"): total budget minus total spent for the month, as a big figure on the summary screen. Can be worked out from `GET /summary/{month}`, but it's a new figure outside the 3 screens' spec.
 
 ---
 
@@ -124,6 +124,7 @@ When the server has a password set (`SPENDLENS_PASSWORD`, hosted version only), 
 | 6 | Buffer, README, presentation prep; Playwright browser tests (~1.5 h, added 2026-12-14) | 4 | `npm run e2e` passes; README explains setup and use | ☑ |
 | 7 | Extra features (added 2026-12-15, chosen later from "Ideas for later" or the stretch goal) | ≤ 7.5 | The chosen features work in the browser, have tests, `npm test` and `npm run e2e` pass, README updated | ☑ |
 | 8 | Hosting: demo mode, shared password, Render + GitHub Pages, GitHub Actions (added 2026-12-16) | ≤ 4.5 | See "Phase 8: hosting" below | ☑ |
+| 9 | Dashboard: first screen with key figures and SVG charts (added 2026-12-18) | ~2 | See "Phase 9: dashboard" below | ☐ |
 |   | **Total** | **24** | Phases 7 and 8 only use time saved in phases 1–6 | |
 
 **Finish and test the backend (phases 2–4) before writing any React.**
@@ -190,6 +191,24 @@ Added 2026-12-16, planned 2026-12-18 (Jacqueline decided). The tutor asked for a
 - **One shared password, no user accounts** (changes "Login / user accounts" in Out of scope; Jacqueline decided 2026-12-18). Its job is to protect Jacqueline's **Gemini free quota**, since the AI categorization also runs online, and to keep strangers from changing the demo. The password is a setting on Render (`SPENDLENS_PASSWORD`), never in the code. If it is set, every API call needs it (header `Authorization: Bearer <password>`), otherwise the answer is 401. Without it (on the laptop) nothing changes. The frontend asks for it once and keeps it until the browser tab is closed (`sessionStorage`).
 - **"Waking up" message**, hosted version only: if the server doesn't answer within a few seconds, the app says it is waking up and keeps trying for about a minute. Locally the existing "backend isn't running" message stays as it is.
 - **Done when:** the hosted frontend opens, asks for the password, shows the demo data and can import a CSV with AI categorization; a wrong or missing password gets 401; the backend never touches the real database; `npm test` and `npm run e2e` pass locally and the test workflow is green on GitHub; README explains the setup. **Status:** done 2026-12-18 (Jacqueline's OK): live at `https://jmfuture449.github.io/spendlens-v2/` with the backend on Render; Jacqueline checked password, demo data and import online; `npm test` 213 passed, `npm run e2e` 12 passed, both GitHub Actions workflows green.
+
+### Phase 9: dashboard
+Added 2026-12-18 (Jacqueline decided). A new first screen with key figures and charts, from the "Dashboard page with charts" and "Remaining figure" ideas. Budget: about **2 h** (Jacqueline's estimate of the time left). Branch `phase-9-dashboard`. Mockup first, then build.
+
+- **Position:** first screen in the menu (01 Dashboard, 02 Summary, 03 Expenses, 04 Import); the app opens on it.
+- **Month:** like the Summary, it opens on the newest month with expenses.
+- **Key figures (3):**
+  1. **Spent this month**, with the change in % compared with the month before (arrow up/down).
+  2. **Budget left this month:** the budgets of all categories that have one, minus what was spent in those categories.
+  3. **Average per month:** over all months with expenses up to this month.
+  - Left out: "Biggest category" (it is almost always Rent, so it says nothing; Jacqueline decided), and income and balance (SpendLens only stores expenses).
+- **Charts, drawn with plain SVG and CSS, no chart library** (Jacqueline decided), in the design system's style:
+  1. **Spending per month:** bars for the last 6 months up to this month.
+  2. **Spending per category this month:** horizontal bars, sorted, with the share in %. Bars instead of a donut: 13 categories are too many slices.
+- **Insight panel** (the design system's dark panel): one or two sentences worked out by fixed rules, no AI: the change compared with last month, and the category with the biggest change in euros.
+- **Backend:** one new route `GET /dashboard/{month}`; the calculations live in `reports.py`, with pytest tests first.
+- **Left out unless time is left:** month picker on the dashboard, top payees, a day-by-day line.
+- **Done when:** the dashboard opens first and shows the 3 figures, both charts and the insight panel on desktop and phone; tests pass (`npm test` with new tests, `npm run e2e` with the tests updated for the new first screen); README updated; live on GitHub Pages after the merge.
 
 ---
 
