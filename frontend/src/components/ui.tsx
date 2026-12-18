@@ -2,6 +2,7 @@
 // Same names, same CSS classes (styles/components.css), so the app looks like the canvas.
 import { useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
 import { isHosted } from '../api'
+import { categoryColor } from '../categoryColors'
 import { texts } from '../texts'
 
 type ButtonVariant = 'primary' | 'secondary' | 'link' | 'danger' | 'danger-solid' | 'inverse'
@@ -29,26 +30,9 @@ export function PageHeader({ title, children }: { title: string; children?: Reac
   )
 }
 
-// Each category keeps one colour on every screen (design system README).
-const categoryColors: Record<string, string> = {
-  rent: 'var(--cat-rent)',
-  transport: 'var(--cat-transport)',
-  groceries: 'var(--cat-groceries)',
-  'eating out': 'var(--cat-eating-out)',
-  leisure: 'var(--cat-leisure)',
-  health: 'var(--cat-health)',
-  other: 'var(--cat-other)',
-  clothing: 'var(--cat-clothing)',
-  drugstore: 'var(--cat-drugstore)',
-  utilities: 'var(--cat-utilities)',
-  insurance: 'var(--cat-insurance)',
-  'phone & internet': 'var(--cat-phone-internet)',
-  'savings & investments': 'var(--cat-savings-investments)',
-}
-
 /** A coloured dot plus the category name; a hollow ring for "Uncategorized" */
 export function CategoryTag({ name }: { name?: string | null }) {
-  const color = name ? categoryColors[name.trim().toLowerCase()] : undefined
+  const color = categoryColor(name)
   return (
     <span className="sl-cat">
       <span

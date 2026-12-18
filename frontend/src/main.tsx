@@ -4,6 +4,7 @@ import './styles/tokens.css'
 import './styles/components.css'
 import './styles/layout.css'
 import './styles/screens.css'
+import './styles/dashboard.css'
 import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(
