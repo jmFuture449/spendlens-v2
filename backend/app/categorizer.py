@@ -87,8 +87,11 @@ class CategorizeResult:
     ai_status: str      # "ok", "no_key", "failed" or "not_needed" (nothing left to ask)
 
 
-def categorize(conn: sqlite3.Connection, expenses: list[Expense]) -> CategorizeResult:
-    """Give the uncategorized expenses of one import a category where possible."""
+def categorize(conn: sqlite3.Connection, expenses: list[Expense], use_ai: bool = True) -> CategorizeResult:
+    """Give the uncategorized expenses of one import a category where possible.
+
+    use_ai=False skips step 2, as if there were no key (used for the demo data, phase 8).
+    """
     todo = [e for e in expenses if e.category_id is None]
     categories = {c.name: c.id for c in db.list_categories(conn)}
     categorized = 0
@@ -120,7 +123,7 @@ def categorize(conn: sqlite3.Connection, expenses: list[Expense]) -> CategorizeR
     if not ask:
         return CategorizeResult(categorized, len(unknown), "not_needed")
 
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip() if use_ai else ""
     if not api_key:
         return CategorizeResult(categorized, len(ask) + len(unknown), "no_key")
 

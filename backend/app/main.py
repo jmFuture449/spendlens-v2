@@ -5,13 +5,14 @@ Business logic lives in db.py, importer.py and reports.py.
 """
 
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Path, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import db, importer, reports
+from app import db, demo, importer, reports
 from app.models import (
     MONTH_PATTERN,
     Budget,
@@ -23,7 +24,16 @@ from app.models import (
     MonthSummary,
 )
 
-app = FastAPI(title="SpendLens API")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """Runs once when the server starts. In demo mode (hosted version only) it switches
+    to the demo database and fills it with made-up data; on the laptop it does nothing."""
+    demo.start_if_enabled()
+    yield
+
+
+app = FastAPI(title="SpendLens API", lifespan=lifespan)
 
 # The React dev server runs on a different port (5173) than this API (8001).
 # Browsers block such cross-origin calls unless the API explicitly allows them.

@@ -363,8 +363,10 @@ def _already_there(conn: sqlite3.Connection, expense: ExpenseIn) -> bool:
     return False
 
 
-def import_csv(conn: sqlite3.Connection, data: bytes) -> dict:
+def import_csv(conn: sqlite3.Connection, data: bytes, use_ai: bool = True) -> dict:
     """Parse the file, skip expenses that already exist, store the rest.
+
+    use_ai=False skips the Gemini step (used when filling the demo data, phase 8).
 
     Returns {"imported": <number>, "errors": [<messages, sorted by row>],
     "categorized", "uncategorized", "ai_status"} (see categorizer.py).
@@ -389,7 +391,7 @@ def import_csv(conn: sqlite3.Connection, data: bytes) -> dict:
             imported.append(db.create_expense(conn, expense, source="csv"))
 
     # Give the new expenses without a category one (earlier choices, then the AI).
-    ai = categorizer.categorize(conn, imported)
+    ai = categorizer.categorize(conn, imported, use_ai=use_ai)
 
     return {
         "imported": len(imported),
