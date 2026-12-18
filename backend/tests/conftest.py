@@ -28,3 +28,13 @@ def no_real_ai_key(monkeypatch):
     Tests that need the AI set a made-up key and a fake API (see test_categorizer.py).
     """
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+
+
+@pytest.fixture(autouse=True)
+def no_password_or_demo(monkeypatch):
+    """Tests run like the laptop: no shared password, no demo mode (phase 8).
+
+    Tests that need them set them themselves (see test_auth.py, test_demo.py).
+    """
+    monkeypatch.delenv("SPENDLENS_PASSWORD", raising=False)
+    monkeypatch.delenv("SPENDLENS_DEMO", raising=False)

@@ -10,9 +10,10 @@ from contextlib import asynccontextmanager
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Path, UploadFile, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import db, demo, importer, reports
+from app import auth, db, demo, importer, reports
 from app.models import (
     MONTH_PATTERN,
     Budget,
@@ -33,7 +34,21 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(title="SpendLens API", lifespan=lifespan)
+# Reads "Authorization: Bearer <password>" and adds an "Authorize" button to /docs.
+bearer = HTTPBearer(auto_error=False)
+
+
+def require_password(credentials: HTTPAuthorizationCredentials | None = Depends(bearer)) -> None:
+    """Runs before every route. Refuses the call (401) if the server has a password set
+    and the request doesn't bring the right one. See auth.py."""
+    given = credentials.credentials if credentials else None
+    if not auth.password_ok(given, auth.expected_password()):
+        raise HTTPException(
+            status.HTTP_401_UNAUTHORIZED, "password missing or wrong", headers={"WWW-Authenticate": "Bearer"}
+        )
+
+
+app = FastAPI(title="SpendLens API", lifespan=lifespan, dependencies=[Depends(require_password)])
 
 # The React dev server runs on a different port (5173) than this API (8001).
 # Browsers block such cross-origin calls unless the API explicitly allows them.
