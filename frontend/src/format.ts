@@ -66,6 +66,17 @@ export function formatMonth(month: string): string {
   return new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
 }
 
+/** 154714 -> "1.547 €" (whole euros, for charts and the insight) */
+export function formatEuroRounded(cents: number): string {
+  return formatEuro(Math.round(cents / 100) * 100).replace(',00', '')
+}
+
+/** ("2026-12", 9) -> "9 Dec" */
+export function formatDay(month: string, day: number): string {
+  const [y, m] = month.split('-').map(Number)
+  return new Date(y, m - 1, day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+}
+
 /** The current month as "2026-11" */
 export function currentMonth(): string {
   const now = new Date()

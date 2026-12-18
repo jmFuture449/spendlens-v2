@@ -40,6 +40,27 @@ export type SummaryLine = {
 
 export type MonthSummary = { month: string; total_cents: number; categories: SummaryLine[] }
 
+/** GET /dashboard/{month} (phase 9). "So far" = up to `last_day`, the day of the newest expense. */
+export type Dashboard = {
+  month: string
+  previous_month: string
+  days_in_month: number
+  last_day: number // 0 = no expenses this month
+  total_cents: number
+  expense_count: number
+  fixed_cents: number // Rent, Utilities, Insurance, Phone & internet, Savings & investments
+  budget_cents: number
+  budget_left_cents: number // can be below 0
+  budget_count: number
+  running_cents: number[] // this month added up day by day, days 1..last_day
+  previous_running_cents: number[] // last month added up day by day, every day
+  previous_same_days_cents: number // last month, days 1..last_day
+  categories: { name: string; cents: number; previous_cents: number }[] // biggest first
+  months: { month: string; total_cents: number }[] // last 6 months up to this one
+  trend: 'same' | 'more' | 'less' | 'no_previous'
+  biggest_change: { name: string; difference_cents: number } | null
+}
+
 export type ImportResult = {
   imported: number
   errors: string[]
@@ -96,6 +117,7 @@ export const api = {
   updateExpense: (id: number, data: ExpenseIn) => request<Expense>(`/expenses/${id}`, sendJson('PUT', data)),
   deleteExpense: (id: number) => request<void>(`/expenses/${id}`, { method: 'DELETE' }),
   summary: (month: string) => request<MonthSummary>(`/summary/${month}`),
+  dashboard: (month: string) => request<Dashboard>(`/dashboard/${month}`),
   setBudget: (month: string, categoryId: number, limitCents: number) =>
     request<unknown>(`/budgets/${month}/${categoryId}`, sendJson('PUT', { limit_cents: limitCents })),
   importCsv: (file: File) => {

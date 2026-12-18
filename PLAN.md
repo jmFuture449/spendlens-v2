@@ -21,7 +21,7 @@ Expense and budget management app for the AI Engineering training final project.
 - AI categorization of uncategorized expenses (~2 h, taken from the buffer). Now planned as phase 7, feature 2 (2026-12-15).
 
 ### Out of scope
-User accounts, CLI, router library, charts, UI component library, Docker, n8n workflow.
+User accounts, CLI, router library, chart libraries, UI component library, Docker, n8n workflow. (Charts drawn by hand in SVG and CSS are phase 9, Jacqueline decided 2026-12-18.)
 **Note (2026-12-16, updated 2026-12-18):** Jacqueline's tutor asked for the project to be hosted (suggested: GitHub Actions), so deployment is now **phase 8** (see "Phase 8: hosting" below). The hosted version only ever holds made-up demo data and is protected by **one shared password** (no user accounts, no login page per person); real bank data never goes online (Jacqueline decided).
 
 ### Ideas for later (phase 7 picks from these; the rest stay outside the 24 h)
@@ -36,13 +36,13 @@ User accounts, CLI, router library, charts, UI component library, Docker, n8n wo
 - **Month and year picker:** clicking the month name on the summary opens a picker to jump straight to a month and year; the ← → arrows stay for quick steps. Could also limit the range: today the arrows have no limit (the API accepts any year 0000–9999), so you can click into endless empty months. Nicer: mark or limit to months that have expenses, which needs a small backend addition (e.g. a list of months with data).
 - **FinTS bank connection** (Jacqueline decided to note it, 2026-12-15): fetch transactions straight from the bank with FinTS (formerly HBCI), the German online banking standard that many banks support (ING too), instead of downloading CSV files. Too big and risky for the 24 h: the app would handle the banking PIN and TAN approvals, every FinTS program must be registered with the Deutsche Kreditwirtschaft (free, takes days to weeks), and it needs a new library (`python-fints`).
 - **Tooltips for extra detail:** hovering (or keyboard-focusing) a key figure or bar shows more, e.g. "93 % of 350,00 € used". Only as an extra: labels stay on screen, because phones have no hover, and numbers without labels are hard to understand. Tooltips must also work with the keyboard and screen readers.
-- **Dashboard page with charts:** a 4th screen with visuals. Most useful first: spending per month over time (a trend the table can't show), then spending per category as horizontal bars (easier to compare than a pie chart with 8 slices). Needs data for several months (several `GET /summary` calls or a new backend function in `reports.py`). Fits together with the insight panel idea.
+- **Dashboard page with charts** (now phase 9, see below): a 4th screen with visuals. Most useful first: spending per month over time (a trend the table can't show), then spending per category as horizontal bars (easier to compare than a pie chart with 8 slices). Needs data for several months (several `GET /summary` calls or a new backend function in `reports.py`). Fits together with the insight panel idea.
 - **Dark mode:** a dark version of the interface, switchable or following the system setting. The design system's colours are named by role (`paper`, `ink`, `night` …), so this is mostly a second set of colour values plus a switch.
 - **Local AI model (Ollama)** (noted 2026-12-16): run the AI categorization on a model on your own computer, so payee names never leave it. Free, but needs a 2–5 GB model and 4–6 GB free RAM, is slower without a graphics card, and can't run on free hosting. Jacqueline decided against it for now (too much work for a small task).
 - **German version:** the interface is English for now, like the code, API and importer messages (Jacqueline decided, 2026-12-11). A German version needs all UI texts in one place (e.g. one file of texts per language), German category labels and a language switch; the database keeps the English category names.
 - **Insight panel:** the design system's dark `InsightCard` with one fact and one tip, e.g. "Your expenses rose by 3,7 % compared with October." Needs a month-to-month comparison, which the backend doesn't offer yet (new function in `reports.py`, or two `/summary` calls).
 - **"Last import" time:** the sidebar footer "Last import · 11.12.2026, 14:32". Needs the import time stored somewhere; the database has no such field yet.
-- **"Remaining" figure:** total budget minus total spent for the month, as a big figure on the summary screen. Can be worked out from `GET /summary/{month}`, but it's a new figure outside the 3 screens' spec.
+- **"Remaining" figure** (now phase 9, "Budget left"): total budget minus total spent for the month, as a big figure on the summary screen. Can be worked out from `GET /summary/{month}`, but it's a new figure outside the 3 screens' spec.
 
 ---
 
@@ -102,6 +102,7 @@ GET/POST        /expenses
 PUT/DELETE      /expenses/{id}
 POST            /import                       (CSV upload -> {imported, errors[], categorized, uncategorized, ai_status})
 GET             /summary/{month}              (totals per category + over-budget flags)
+GET             /dashboard/{month}            (key figures, day-by-day totals, categories, last 6 months, insight)
 PUT             /budgets/{month}/{category_id}   (e.g. /budgets/2026-11/1)
 GET             /categories
 ```
@@ -124,6 +125,7 @@ When the server has a password set (`SPENDLENS_PASSWORD`, hosted version only), 
 | 6 | Buffer, README, presentation prep; Playwright browser tests (~1.5 h, added 2026-12-14) | 4 | `npm run e2e` passes; README explains setup and use | ☑ |
 | 7 | Extra features (added 2026-12-15, chosen later from "Ideas for later" or the stretch goal) | ≤ 7.5 | The chosen features work in the browser, have tests, `npm test` and `npm run e2e` pass, README updated | ☑ |
 | 8 | Hosting: demo mode, shared password, Render + GitHub Pages, GitHub Actions (added 2026-12-16) | ≤ 4.5 | See "Phase 8: hosting" below | ☑ |
+| 9 | Dashboard: first screen with key figures and SVG charts (added 2026-12-18) | ~2 | See "Phase 9: dashboard" below | ☑ |
 |   | **Total** | **24** | Phases 7 and 8 only use time saved in phases 1–6 | |
 
 **Finish and test the backend (phases 2–4) before writing any React.**
@@ -191,15 +193,37 @@ Added 2026-12-16, planned 2026-12-18 (Jacqueline decided). The tutor asked for a
 - **"Waking up" message**, hosted version only: if the server doesn't answer within a few seconds, the app says it is waking up and keeps trying for about a minute. Locally the existing "backend isn't running" message stays as it is.
 - **Done when:** the hosted frontend opens, asks for the password, shows the demo data and can import a CSV with AI categorization; a wrong or missing password gets 401; the backend never touches the real database; `npm test` and `npm run e2e` pass locally and the test workflow is green on GitHub; README explains the setup. **Status:** done 2026-12-18 (Jacqueline's OK): live at `https://jmfuture449.github.io/spendlens-v2/` with the backend on Render; Jacqueline checked password, demo data and import online; `npm test` 213 passed, `npm run e2e` 12 passed, both GitHub Actions workflows green.
 
+### Phase 9: dashboard
+Added 2026-12-18 (Jacqueline decided). A new first screen with key figures and charts, from the "Dashboard page with charts" and "Remaining figure" ideas. Budget: about **2 h** (Jacqueline's estimate of the time left). Branch `phase-9-dashboard`. Mockup first, then build.
+
+- **Design:** approved by Jacqueline from mockup version 3 (2026-12-18), after two earlier versions were dropped. Uses the whole screen width (the other screens stop at 1200 px).
+- **Position:** first screen in the menu (01 Dashboard, 02 Summary, 03 Expenses, 04 Import); the app opens on it.
+- **Month:** the newest month with expenses, no month picker (a month is usually still running when you look). "So far" means up to the day of the newest expense in that month.
+- **Key figures (3):**
+  1. **Spent so far**, with "until 9 Dec · 8 expenses".
+  2. **Day-to-day spending:** spent so far minus the **fixed costs** (categories Rent, Utilities, Insurance, Phone & internet, Savings & investments; Jacqueline decided).
+  3. **Budget left:** the budgets of all categories that have one, minus what was spent in those categories ("of 1.560,00 € in 6 budgeted categories").
+  - Left out: "Biggest category" (almost always Rent, Jacqueline decided), a % change in the key figures (a running month against a full month misleads; the insight compares the same days instead), and income and balance (SpendLens only stores expenses).
+- **Charts, drawn with plain SVG and CSS, no chart library** (Jacqueline decided), in the design system's style. They are drawn for the width they really have (redrawn when it changes), so text keeps its size on every screen and nothing scrolls sideways; narrow charts show fewer axis labels.
+  1. **This month vs last month** (the big chart): both months added up day by day as smooth lines, this month thick with a dot and label at its newest day, last month thin and grey with its label at its end, the budgets total as a dashed red line.
+  2. **Where it goes:** a ring with this month's categories (the 5 biggest, the rest as "All others"), the total in the middle, and a list with amounts and a text arrow per category compared with the same days of last month: ↑ in red (more, with %), ↓ in green (less, with %), → in grey (the same), "↑ new" when there was nothing.
+  3. **Last 6 months:** bars per month up to this month; this month striped ("so far"), months without expenses as a short line.
+- **Insight panel** (the design system's dark panel): one sentence by fixed rules, no AI: compares this month so far with the **same days of last month** ("About the same as November so far." within ±5 %, otherwise "… € more/less than November so far."), both figures, and the category with the biggest change in euros.
+- **Screen sizes:** desktop: chart and insight side by side, ring and 6 months side by side. Below 1280 px: chart and insight full width, one under the other; the bottom row stacks. Below 900 px (phones): one column.
+- **Backend:** one new route `GET /dashboard/{month}`; the calculations live in `reports.py`, with pytest tests first.
+- **Left out:** month picker on the dashboard, top payees.
+- **Done when:** the dashboard opens first and shows the 3 figures, the 3 charts and the insight panel on desktop, tablet and phone without sideways scrolling; tests pass (`npm test` with new tests, `npm run e2e` with the tests updated for the new first screen); README updated; live on GitHub Pages after the merge.
+
 ---
 
 ## Frontend screens (simple tabs, no routing)
 
-1. **Monthly summary** – month picker (← → step one month; the month name opens a month and year picker; opens on the newest month with expenses and keeps the chosen month while the app is open), totals per category, budgets per category ("Edit budgets" turns them into fields, Save / Cancel), over-budget in red (opens first)
-2. **Expenses** – table with edit/delete + "add expense" form; filters (month or year, category, search) and sortable columns
-3. **Import** – file upload -> "12 imported, 3 rejected" + list of rejected rows with reasons
+1. **Dashboard** – the newest month at a glance: 3 key figures, this month vs last month day by day, an insight sentence, where the money goes, last 6 months (phase 9, opens first since 2026-12-18)
+2. **Monthly summary** – month picker (← → step one month; the month name opens a month and year picker; opens on the newest month with expenses and keeps the chosen month while the app is open), totals per category, budgets per category ("Edit budgets" turns them into fields, Save / Cancel), over-budget in red (opened first until phase 9)
+3. **Expenses** – table with edit/delete + "add expense" form; filters (month or year, category, search) and sortable columns
+4. **Import** – file upload -> "12 imported, 3 rejected" + list of rejected rows with reasons
 
-Order changed on 2026-12-11 (Jacqueline decided): summary first, then expenses, then import.
+Order changed on 2026-12-11 (Jacqueline decided): summary first, then expenses, then import. Since phase 9 (2026-12-18, Jacqueline decided) the dashboard comes first.
 
 ---
 
@@ -253,3 +277,4 @@ Now built as phase 7, feature 2 (see above for the decisions of 2026-12-16).
 | 2026-12-16 | 7 – Extra features | 1.5 | Budget edit mode (Edit / Save / Cancel, asks before leaving with unsaved changes), new category Utilities taken out of Rent (colour copper after slate looked too close to Transport, also in the design system, 5 real rows moved), consistency-check fixes. Phase 7 total 6.5 of 7.5 h (Jacqueline decided the hours). |
 | 2026-12-16 | 6 – Buffer, README, presentation prep | 0.5 | Logged after phase 7 (Jacqueline decided the hours): Playwright tests, README, consistency-check skill. Presentation prep = a short demo order in the README, since the tutor only wants to see the app and how it was built. Total so far: 19.5 of 24 h. |
 | 2026-12-18 | 8 – Hosting | 1.5 | Demo mode, shared password, "Waking up" screen, GitHub Actions (tests, GitHub Pages), backend on Render (Jacqueline set it up). Jacqueline decided the hours. Total so far: 21 of 24 h. |
+| 2026-12-18 | 9 – Dashboard | 1.5 | Three mockups (version 3 approved, then tablet, phone and sideways-scrolling fixes), `GET /dashboard/{month}` test-first, dashboard screen with hand-drawn SVG charts as the new first screen, browser tests. Under budget (~2 h). Jacqueline decided the hours. Total: 22.5 of 24 h. |

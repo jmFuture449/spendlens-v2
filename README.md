@@ -6,11 +6,12 @@ Built as the final project of an AI Engineering training, with AI-assisted devel
 
 ## What it does
 
-SpendLens has three screens:
+SpendLens has four screens:
 
-1. **Summary:** pick a month (← and → step one month; click the month name to jump to any month and year; it opens on the newest month with expenses and keeps your choice while the app is open) and see the total spent, how many budgets you went over, and spending without a category. For each category: what you spent, your budget and how much is left or over. **Edit budgets** turns all budgets into fields; **Save budgets** saves them (Enter works too), **Cancel** or Escape throws the changes away. Leaving the month or screen with unsaved changes asks first.
-2. **Expenses:** add, edit and delete expenses. Mistakes (a date that doesn't exist, a missing description, a negative amount) are explained next to the field. Filter the list by month (or a whole year, or all months), by category (or "Uncategorized", to find what still needs a category) and by part of the description; click a column heading to sort by it, again to reverse (on a phone: the "Sort by" menu). The line above the list says what you see, e.g. "4 of 15 expenses · 321,10 € · amount, highest first". Filters stay while the app is open and reset when you reload the page.
-3. **Import:** drop in a CSV file, in SpendLens's own format or an ING bank export as it is. Good rows are imported; broken rows are listed with the row number and what's wrong, so one bad line never stops the whole file. Rows imported before are skipped, so importing the same file twice doesn't double your expenses.
+1. **Dashboard** (opens first): your newest month at a glance. Three key figures: spent so far, day-to-day spending (without the fixed costs Rent, Utilities, Insurance, Phone & internet, Savings & investments) and budget left. A chart compares this month with last month day by day, a dark box says in one sentence how this month compares with the **same days** of last month and which category changed most, a ring shows where the money goes (with arrows: more, less or the same as last month) and bars show the last 6 months. All charts are drawn by hand with SVG, no chart library, and stay readable on a phone.
+2. **Summary:** pick a month (← and → step one month; click the month name to jump to any month and year; it opens on the newest month with expenses and keeps your choice while the app is open) and see the total spent, how many budgets you went over, and spending without a category. For each category: what you spent, your budget and how much is left or over. **Edit budgets** turns all budgets into fields; **Save budgets** saves them (Enter works too), **Cancel** or Escape throws the changes away. Leaving the month or screen with unsaved changes asks first.
+3. **Expenses:** add, edit and delete expenses. Mistakes (a date that doesn't exist, a missing description, a negative amount) are explained next to the field. Filter the list by month (or a whole year, or all months), by category (or "Uncategorized", to find what still needs a category) and by part of the description; click a column heading to sort by it, again to reverse (on a phone: the "Sort by" menu). The line above the list says what you see, e.g. "4 of 15 expenses · 321,10 € · amount, highest first". Filters stay while the app is open and reset when you reload the page.
+4. **Import:** drop in a CSV file, in SpendLens's own format or an ING bank export as it is. Good rows are imported; broken rows are listed with the row number and what's wrong, so one bad line never stops the whole file. Rows imported before are skipped, so importing the same file twice doesn't double your expenses.
 
 Your data stays on your computer, in a single SQLite file (`backend/spendlens.db`). There are no accounts and nothing is sent anywhere.
 
@@ -74,9 +75,10 @@ The backend runs on port 8001. Its built-in test page, where you can try every A
 The app starts empty. To see it with data, import a made-up bank statement:
 
 1. Open **Import** and choose `backend\tests\fixtures\statement_2026-11.csv` (15 expenses from November 2026).
-2. Open **Summary**: it opens on **November 2026**, the newest month with expenses.
-3. Click **Edit budgets**, type a budget for a few categories, for example 350 for Groceries and 80 for Eating out, click **Save budgets** and see which ones go over.
-4. Open **Expenses**, type `frisch` into Search and click **Amount** to see the four Supermarkt Frisch receipts, highest first.
+2. Open **Dashboard**: it shows **November 2026**, the newest month with expenses. Import `statement_2026-10.csv` too and the dashboard compares November with October.
+3. Open **Summary**: it also opens on November 2026.
+4. Click **Edit budgets**, type a budget for a few categories, for example 350 for Groceries and 80 for Eating out, click **Save budgets** and see which ones go over.
+5. Open **Expenses**, type `frisch` into Search and click **Amount** to see the four Supermarkt Frisch receipts, highest first.
 
 To see how the importer handles mistakes, import `mixed_demo.csv` from the same folder: 12 rows are imported and 3 broken rows are listed with the reason.
 
@@ -86,7 +88,7 @@ All files in `backend/tests/fixtures` are made up: no real names, accounts or IB
 
 1. **The app:** the steps above, then the made-up ING export `ing_with_balance.csv` from the same folder (with a `GEMINI_API_KEY`, the new expenses get categories automatically), and the month picker and filters.
 2. **How it was built:** [PLAN.md](PLAN.md) (scope, phases, time log), [PROGRESS.md](PROGRESS.md) (decisions with their source, session log), [CLAUDE.md](CLAUDE.md) (rules for the AI assistant) and the two project skills in `.claude/skills` (`consistency-check`, `git-helper`).
-3. **Tests:** `npm test` (213 backend tests, the CSV edge cases written before the importer) and `npm run e2e-watch` (12 browser tests clicking through the app).
+3. **Tests:** `npm test` (231 backend tests, the CSV edge cases written before the importer) and `npm run e2e-watch` (15 browser tests clicking through the app).
 
 ## The CSV formats
 
@@ -148,13 +150,13 @@ Without a key, or when the AI can't be reached, the import works as before and t
 
 Run these from the project folder.
 
-**Backend tests** (213 tests with pytest, mostly the CSV importer's edge cases, ING exports, the automatic categories, the demo mode and the password included). GitHub Actions runs them too, on every push (see [Hosted demo](#hosted-demo)):
+**Backend tests** (231 tests with pytest, mostly the CSV importer's edge cases, ING exports, the automatic categories, the dashboard figures, the demo mode and the password included). GitHub Actions runs them too, on every push (see [Hosted demo](#hosted-demo)):
 
 ```cmd
 npm test
 ```
 
-**Browser tests** (12 tests with Playwright that click through all three screens, filters and sorting included). The first time, download the test browser:
+**Browser tests** (15 tests with Playwright that click through all four screens, filters and sorting included). The first time, download the test browser:
 
 ```cmd
 npx --prefix frontend playwright install chromium
@@ -250,13 +252,13 @@ spendlens-v2/
       models.py     # the shape of an expense, with validation
       importer.py   # reads CSV files (own format or ING export): valid rows plus a list of row errors
       categorizer.py # sorts new uncategorized expenses: earlier choices, then the Gemini API
-      reports.py    # monthly summary and over-budget checks
+      reports.py    # monthly summary, over-budget checks and the dashboard figures
       demo.py       # demo mode for the hosted version: made-up data in its own database
       auth.py       # the shared password of the hosted version
     tests/          # pytest tests, test CSV files, the browser-test backend
   frontend/
     src/
-      screens/      # Summary, Expenses, Import
+      screens/      # Dashboard, Summary, Expenses, Import
       components/   # shared pieces such as the sidebar and the month picker
       api.ts        # talks to the backend (sends the password in the hosted version)
       expenseView.ts # filters and sorts the expense list (in the browser)
@@ -275,6 +277,7 @@ spendlens-v2/
 | PUT, DELETE | `/expenses/{id}` | Change or delete one expense |
 | POST | `/import` | Upload a CSV file (own format or ING export); returns how many rows were imported, plus a message for each rejected or skipped row, and how many new expenses were categorized automatically |
 | GET | `/summary/{month}` | Totals per category and over-budget flags, e.g. `/summary/2026-11` |
+| GET | `/dashboard/{month}` | Key figures, day-by-day totals for this and last month, categories, last 6 months and the insight, e.g. `/dashboard/2026-12` |
 | PUT | `/budgets/{month}/{category_id}` | Set a category's budget for a month, e.g. `/budgets/2026-11/1` |
 | GET | `/categories` | The thirteen categories |
 

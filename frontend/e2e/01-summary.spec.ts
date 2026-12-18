@@ -1,4 +1,4 @@
-// Screen 01: Summary. The test database holds the November 2026 sample statement and six budgets.
+// Screen 02: Summary (the dashboard opens first since phase 9, so each test opens the Summary). The test database holds the November 2026 sample statement and six budgets.
 import { expect, test } from '@playwright/test'
 import { goToMonth, openScreen, resetTestData } from './helpers.ts'
 
@@ -7,6 +7,7 @@ test.beforeEach(() => resetTestData())
 
 test('November shows the total, the over-budget count and uncategorized spending', async ({ page }) => {
   await page.goto('/')
+  await openScreen(page, 'Summary')
   await goToMonth(page, 'November 2026')
 
   await expect(page.locator('.sl-stat-value')).toHaveText(['1.547,14 €', '2 of 6', '8,99 €'])
@@ -15,6 +16,7 @@ test('November shows the total, the over-budget count and uncategorized spending
 
 test('budget edit mode: save, a wrong amount, cancel', async ({ page }) => {
   await page.goto('/')
+  await openScreen(page, 'Summary')
   await goToMonth(page, 'November 2026')
   const leisure = page.getByRole('textbox', { name: 'Budget for Leisure' })
   const edit = page.getByRole('button', { name: 'Edit budgets' })
@@ -51,6 +53,7 @@ test('budget edit mode: save, a wrong amount, cancel', async ({ page }) => {
 
 test('leaving with unsaved budget changes asks first', async ({ page }) => {
   await page.goto('/')
+  await openScreen(page, 'Summary')
   await goToMonth(page, 'November 2026')
   await page.getByRole('button', { name: 'Edit budgets' }).click()
   await page.getByRole('textbox', { name: 'Budget for Leisure' }).fill('90')
@@ -71,6 +74,7 @@ test('leaving with unsaved budget changes asks first', async ({ page }) => {
 
 test('the month name opens a picker to jump straight to a month', async ({ page }) => {
   await page.goto('/')
+  await openScreen(page, 'Summary')
   await page.getByRole('button', { name: /^Month/ }).click()
   const picker = page.getByRole('dialog', { name: 'Choose a month' })
   // Go to the year 2026 (the tests may run in a later year), then pick November
@@ -88,6 +92,7 @@ test('the month name opens a picker to jump straight to a month', async ({ page 
 
 test('opens on the newest month with expenses and remembers the chosen month', async ({ page }) => {
   await page.goto('/')
+  await openScreen(page, 'Summary')
   // The test data has expenses only in November 2026, so that month opens, not today's month
   await expect(page.locator('.month-picker span[aria-live]')).toHaveText('November 2026')
 

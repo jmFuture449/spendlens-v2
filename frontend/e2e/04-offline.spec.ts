@@ -12,7 +12,10 @@ test('without the server every screen shows the notice, and Try again recovers',
   await page.goto('/')
   const notice = page.getByRole('heading', { name: "SpendLens can't reach its server." })
 
-  await expect(notice).toBeVisible() // Summary
+  await expect(notice).toBeVisible() // Dashboard
+
+  await openScreen(page, 'Summary')
+  await expect(notice).toBeVisible()
 
   await openScreen(page, 'Expenses')
   await expect(notice).toBeVisible()

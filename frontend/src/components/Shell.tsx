@@ -7,6 +7,7 @@ type ShellProps = {
   active: ScreenId
   onSelect: (screen: ScreenId) => void
   children: ReactNode
+  wide?: boolean // the dashboard uses the whole screen width
 }
 
 /** "01", "02", "03" in front of each menu entry */
@@ -21,7 +22,7 @@ function Wordmark({ small }: { small?: boolean }) {
   )
 }
 
-function Sidebar({ active, onSelect }: Omit<ShellProps, 'children'>) {
+function Sidebar({ active, onSelect }: Omit<ShellProps, 'children' | 'wide'>) {
   return (
     <nav className="sl-sidebar" aria-label={texts.mainNav}>
       <Wordmark />
@@ -39,7 +40,7 @@ function Sidebar({ active, onSelect }: Omit<ShellProps, 'children'>) {
   )
 }
 
-function MobileMenu({ active, onSelect, onClose }: Omit<ShellProps, 'children'> & { onClose: () => void }) {
+function MobileMenu({ active, onSelect, onClose }: Omit<ShellProps, 'children' | 'wide'> & { onClose: () => void }) {
   const closeRef = useRef<HTMLButtonElement>(null)
 
   // When the menu opens, move keyboard focus into it; Escape closes it.
@@ -82,7 +83,7 @@ function MobileMenu({ active, onSelect, onClose }: Omit<ShellProps, 'children'> 
   )
 }
 
-export function Shell({ active, onSelect, children }: ShellProps) {
+export function Shell({ active, onSelect, children, wide }: ShellProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
 
@@ -123,7 +124,7 @@ export function Shell({ active, onSelect, children }: ShellProps) {
       <div className="app-side">
         <Sidebar active={active} onSelect={onSelect} />
       </div>
-      <main className="app-main">{children}</main>
+      <main className={wide ? 'app-main wide' : 'app-main'}>{children}</main>
     </div>
   )
 }

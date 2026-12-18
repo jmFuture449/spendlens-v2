@@ -9,6 +9,7 @@ export const texts = {
   closeMenu: 'Close',
   mainNav: 'Main',
   screens: {
+    dashboard: { nav: 'Dashboard', title: 'Your month so far.' },
     summary: { nav: 'Summary', title: 'Your month at a glance.' },
     expenses: { nav: 'Expenses', title: 'Every expense.' },
     import: { nav: 'Import', title: 'Import a statement.' },
@@ -43,6 +44,44 @@ export const texts = {
     allOfYear: (year: string) => `All of ${year}`,
     noExpenses: ', no expenses',
     shortMonths: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  },
+  // Screen 01: the dashboard (phase 9). `prev` is last month's name, e.g. "November".
+  dashboard: {
+    month: 'Month',
+    loading: 'Loading your latest month…',
+    spentSoFar: 'Spent so far',
+    until: (day: string, n: number) => `until ${day} · ${n === 1 ? '1 expense' : `${n} expenses`}`,
+    dayToDay: 'Day-to-day spending',
+    withoutFixed: (fixed: string) => `without fixed costs (${fixed})`,
+    budgetLeft: 'Budget left',
+    budgetOf: (total: string, n: number) => `of ${total} in ${n === 1 ? '1 budgeted category' : `${n} budgeted categories`}`,
+    noBudgets: 'No budgets set yet',
+    paceTitle: 'This month vs last month',
+    budgetsTotal: 'Budgets total',
+    budgetsLine: (total: string) => `Budgets ${total}`,
+    paceLabel: (now: string, nowAmount: string, day: string, prev: string, prevSame: string, prevDay: string, prevTotal: string) =>
+      `Spending added up day by day. ${now} so far: ${nowAmount} by ${day}. ${prev}: ${prevSame} by ${prevDay}, ${prevTotal} in total.`,
+    insight: 'Insight',
+    trend: {
+      same: (prev: string) => `About the same as ${prev} so far.`,
+      more: (amount: string, prev: string) => `${amount} more than ${prev} so far.`,
+      less: (amount: string, prev: string) => `${amount} less than ${prev} so far.`,
+      no_previous: (prev: string) => `Nothing from ${prev} to compare with yet.`,
+    },
+    by: (day: string) => `by ${day}`,
+    biggestChange: 'Biggest change:',
+    comparedWith: (days: number, prev: string, allOfIt: boolean) =>
+      allOfIt ? ` compared with all of ${prev}.` : ` compared with the first ${days === 1 ? 'day' : `${days} days`} of ${prev}.`,
+    noChange: (prev: string) => `No category changed compared with the same days of ${prev}.`,
+    whereTitle: 'Where it goes',
+    allOthers: 'All others',
+    soFar: (month: string) => `${month} so far`,
+    newCategory: '↑ new',
+    arrowsNote: (prev: string) => `Arrows: compared with the same days of ${prev}.`,
+    sameDays: (days: string, amount: string) => `${days}: ${amount}`,
+    ringLabel: (month: string, parts: string) => `${month} so far by category: ${parts}.`,
+    monthsTitle: 'Last 6 months',
+    monthsLabel: (parts: string) => `Spending per month: ${parts}.`,
   },
   summary: {
     month: 'Month',
@@ -222,4 +261,4 @@ export const texts = {
 }
 
 export type ScreenId = keyof typeof texts.screens
-export const screenOrder: ScreenId[] = ['summary', 'expenses', 'import']
+export const screenOrder: ScreenId[] = ['dashboard', 'summary', 'expenses', 'import']

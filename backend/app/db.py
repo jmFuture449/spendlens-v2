@@ -210,3 +210,13 @@ def spent_per_category(conn: sqlite3.Connection, month: str) -> dict[int | None,
         (month,),
     ).fetchall()
     return {row["category_id"]: row["spent"] for row in rows}
+
+
+def amounts_in_month(conn: sqlite3.Connection, month: str) -> list[tuple[int, int | None, int]]:
+    """Every expense of this month as (day, category_id, cents); category_id None = uncategorized."""
+    rows = conn.execute(
+        "SELECT CAST(substr(date, 9, 2) AS INTEGER) AS day, category_id, amount_cents FROM expenses "
+        "WHERE substr(date, 1, 7) = ?",
+        (month,),
+    ).fetchall()
+    return [(row["day"], row["category_id"], row["amount_cents"]) for row in rows]
