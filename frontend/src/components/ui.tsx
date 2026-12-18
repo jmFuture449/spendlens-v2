@@ -1,6 +1,7 @@
 // Small building blocks from the SpendLens design system, rebuilt in TypeScript.
 // Same names, same CSS classes (styles/components.css), so the app looks like the canvas.
 import { useId, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
+import { isHosted } from '../api'
 import { texts } from '../texts'
 
 type ButtonVariant = 'primary' | 'secondary' | 'link' | 'danger' | 'danger-solid' | 'inverse'
@@ -115,12 +116,16 @@ export function Field({ label, error, hint, options, value, onValueChange, class
 export function OfflineNotice({ onRetry }: { onRetry: () => void }) {
   return (
     <section role="alert" className="offline">
-      <h2>{texts.offline.title}</h2>
-      <p>
-        {texts.offline.before}
-        <code>npm run backend</code>
-        {texts.offline.after}
-      </p>
+      <h2>{isHosted ? texts.offline.hostedTitle : texts.offline.title}</h2>
+      {isHosted ? (
+        <p>{texts.offline.hostedText}</p>
+      ) : (
+        <p>
+          {texts.offline.before}
+          <code>npm run backend</code>
+          {texts.offline.after}
+        </p>
+      )}
       <div>
         <Button variant="secondary" onClick={onRetry}>
           {texts.offline.retry}

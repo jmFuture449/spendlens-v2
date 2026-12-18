@@ -1,8 +1,19 @@
 // Every call to the FastAPI backend lives in this file, so the screens never
 // build URLs themselves. Shapes match backend/app/models.py and PLAN.md.
 
-// Port 8001, because Windows already uses 8000 on this machine (see PROGRESS.md).
-const API_URL = 'http://localhost:8001'
+// The hosted version (phase 8) is built by GitHub Actions with VITE_API_URL set to the
+// server on Render. On the laptop it isn't set, so the local backend is used:
+// port 8001, because Windows already uses 8000 on this machine (see PROGRESS.md).
+const HOSTED_API_URL: string | undefined = import.meta.env.VITE_API_URL
+export const isHosted = Boolean(HOSTED_API_URL)
+const API_URL = HOSTED_API_URL || 'http://localhost:8001'
+
+// The shared password of the hosted version. Kept until the browser tab is closed.
+const PASSWORD_KEY = 'spendlens-password'
+export const password = {
+  save: (value: string) => sessionStorage.setItem(PASSWORD_KEY, value),
+  forget: () => sessionStorage.removeItem(PASSWORD_KEY),
+}
 
 export type Category = { id: number; name: string }
 
@@ -49,11 +60,17 @@ export class ApiError extends Error {
   }
 }
 
+/** The server has a password set and the request didn't bring the right one (401) */
+export class PasswordError extends ApiError {}
+
 // One place that sends a request and turns the answer into data or an error.
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response
+  const saved = sessionStorage.getItem(PASSWORD_KEY)
+  const headers = new Headers(init?.headers)
+  if (saved) headers.set('Authorization', `Bearer ${saved}`)
   try {
-    response = await fetch(API_URL + path, init)
+    response = await fetch(API_URL + path, { ...init, headers })
   } catch {
     throw new OfflineError('SpendLens cannot reach its server.')
   }
@@ -61,6 +78,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const body = await response.json().catch(() => null)
     const detail = body?.detail
     const message = typeof detail === 'string' ? detail : `HTTP ${response.status}`
+    if (response.status === 401) throw new PasswordError(401, message)
     throw new ApiError(response.status, message)
   }
   if (response.status === 204) return undefined as T

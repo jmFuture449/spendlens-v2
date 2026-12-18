@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Gate } from './components/Gate'
 import { Shell } from './components/Shell'
 import { ExpensesScreen } from './screens/ExpensesScreen'
 import { ImportScreen } from './screens/ImportScreen'
@@ -21,12 +22,15 @@ function App() {
     if (next !== screen && mayLeave()) setScreen(next)
   }
 
+  // Gate: asks for the password or waits for the server to wake up (hosted version only)
   return (
-    <Shell active={screen} onSelect={open}>
-      {screen === 'summary' && <SummaryScreen onNavigate={open} />}
-      {screen === 'expenses' && <ExpensesScreen onNavigate={open} />}
-      {screen === 'import' && <ImportScreen onNavigate={open} />}
-    </Shell>
+    <Gate>
+      <Shell active={screen} onSelect={open}>
+        {screen === 'summary' && <SummaryScreen onNavigate={open} />}
+        {screen === 'expenses' && <ExpensesScreen onNavigate={open} />}
+        {screen === 'import' && <ImportScreen onNavigate={open} />}
+      </Shell>
+    </Gate>
   )
 }
 

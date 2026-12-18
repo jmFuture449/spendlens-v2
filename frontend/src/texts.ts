@@ -18,6 +18,21 @@ export const texts = {
     before: "Your data is safe. The backend isn't running, or not on port 8001. Start it with ",
     after: ', then try again.',
     retry: 'Try again',
+    // The hosted version (phase 8): the server on Render is asleep or down
+    hostedTitle: "SpendLens couldn't wake up its server.",
+    hostedText: 'The demo server sleeps when nobody uses it and sometimes needs a little longer. Try again in a moment.',
+  },
+  // Shown before the app, in the hosted version only (phase 8)
+  gate: {
+    wakingTitle: 'Waking up the server…',
+    wakingText: 'The demo server sleeps when nobody uses it. Waking up can take up to a minute.',
+    passwordTitle: 'This demo is protected.',
+    passwordText: 'Enter the password you were given. It is kept until you close this browser tab.',
+    passwordLabel: 'Password',
+    passwordWrong: 'That password is not right. Check it and try again.',
+    passwordEmpty: 'Enter the password.',
+    open: 'Open SpendLens',
+    checking: 'Checking…',
   },
   somethingWrong: 'Something went wrong. Try again in a moment.',
   monthPicker: {
