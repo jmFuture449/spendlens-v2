@@ -86,7 +86,7 @@ All files in `backend/tests/fixtures` are made up: no real names, accounts or IB
 
 1. **The app:** the steps above, then the made-up ING export `ing_with_balance.csv` from the same folder (with a `GEMINI_API_KEY`, the new expenses get categories automatically), and the month picker and filters.
 2. **How it was built:** [PLAN.md](PLAN.md) (scope, phases, time log), [PROGRESS.md](PROGRESS.md) (decisions with their source, session log), [CLAUDE.md](CLAUDE.md) (rules for the AI assistant) and the two project skills in `.claude/skills` (`consistency-check`, `git-helper`).
-3. **Tests:** `npm test` (189 backend tests, the CSV edge cases written before the importer) and `npm run e2e-watch` (12 browser tests clicking through the app).
+3. **Tests:** `npm test` (213 backend tests, the CSV edge cases written before the importer) and `npm run e2e-watch` (12 browser tests clicking through the app).
 
 ## The CSV formats
 
@@ -192,6 +192,8 @@ What's different online:
 On your computer none of these settings exist, so the app works exactly as before.
 
 ### Setting it up (once)
+
+Type every value below **without the backticks** (`` ` ``): they only format the text here. In a command field on Render they would even break the build.
 
 **1. Choose a password.** Use a long one (it's the only lock). To make a random one:
 
