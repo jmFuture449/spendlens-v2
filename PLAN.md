@@ -125,7 +125,7 @@ When the server has a password set (`SPENDLENS_PASSWORD`, hosted version only), 
 | 6 | Buffer, README, presentation prep; Playwright browser tests (~1.5 h, added 2026-12-14) | 4 | `npm run e2e` passes; README explains setup and use | ☑ |
 | 7 | Extra features (added 2026-12-15, chosen later from "Ideas for later" or the stretch goal) | ≤ 7.5 | The chosen features work in the browser, have tests, `npm test` and `npm run e2e` pass, README updated | ☑ |
 | 8 | Hosting: demo mode, shared password, Render + GitHub Pages, GitHub Actions (added 2026-12-16) | ≤ 4.5 | See "Phase 8: hosting" below | ☑ |
-| 9 | Dashboard: first screen with key figures and SVG charts (added 2026-12-18) | ~2 | See "Phase 9: dashboard" below | ☐ |
+| 9 | Dashboard: first screen with key figures and SVG charts (added 2026-12-18) | ~2 | See "Phase 9: dashboard" below | ☑ |
 |   | **Total** | **24** | Phases 7 and 8 only use time saved in phases 1–6 | |
 
 **Finish and test the backend (phases 2–4) before writing any React.**
@@ -277,3 +277,4 @@ Now built as phase 7, feature 2 (see above for the decisions of 2026-12-16).
 | 2026-12-16 | 7 – Extra features | 1.5 | Budget edit mode (Edit / Save / Cancel, asks before leaving with unsaved changes), new category Utilities taken out of Rent (colour copper after slate looked too close to Transport, also in the design system, 5 real rows moved), consistency-check fixes. Phase 7 total 6.5 of 7.5 h (Jacqueline decided the hours). |
 | 2026-12-16 | 6 – Buffer, README, presentation prep | 0.5 | Logged after phase 7 (Jacqueline decided the hours): Playwright tests, README, consistency-check skill. Presentation prep = a short demo order in the README, since the tutor only wants to see the app and how it was built. Total so far: 19.5 of 24 h. |
 | 2026-12-18 | 8 – Hosting | 1.5 | Demo mode, shared password, "Waking up" screen, GitHub Actions (tests, GitHub Pages), backend on Render (Jacqueline set it up). Jacqueline decided the hours. Total so far: 21 of 24 h. |
+| 2026-12-18 | 9 – Dashboard | 1.5 | Three mockups (version 3 approved, then tablet, phone and sideways-scrolling fixes), `GET /dashboard/{month}` test-first, dashboard screen with hand-drawn SVG charts as the new first screen, browser tests. Under budget (~2 h). Jacqueline decided the hours. Total: 22.5 of 24 h. |
