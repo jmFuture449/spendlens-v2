@@ -102,6 +102,7 @@ GET/POST        /expenses
 PUT/DELETE      /expenses/{id}
 POST            /import                       (CSV upload -> {imported, errors[], categorized, uncategorized, ai_status})
 GET             /summary/{month}              (totals per category + over-budget flags)
+GET             /dashboard/{month}            (key figures, day-by-day totals, categories, last 6 months, insight)
 PUT             /budgets/{month}/{category_id}   (e.g. /budgets/2026-11/1)
 GET             /categories
 ```
@@ -195,26 +196,30 @@ Added 2026-12-16, planned 2026-12-18 (Jacqueline decided). The tutor asked for a
 ### Phase 9: dashboard
 Added 2026-12-18 (Jacqueline decided). A new first screen with key figures and charts, from the "Dashboard page with charts" and "Remaining figure" ideas. Budget: about **2 h** (Jacqueline's estimate of the time left). Branch `phase-9-dashboard`. Mockup first, then build.
 
+- **Design:** approved by Jacqueline from mockup version 3 (2026-12-18), after two earlier versions were dropped. Uses the whole screen width (the other screens stop at 1200 px).
 - **Position:** first screen in the menu (01 Dashboard, 02 Summary, 03 Expenses, 04 Import); the app opens on it.
-- **Month:** like the Summary, it opens on the newest month with expenses.
+- **Month:** the newest month with expenses, no month picker (a month is usually still running when you look). "So far" means up to the day of the newest expense in that month.
 - **Key figures (3):**
-  1. **Spent this month**, with the change in % compared with the month before (arrow up/down).
-  2. **Budget left this month:** the budgets of all categories that have one, minus what was spent in those categories.
-  3. **Average per month:** over all months with expenses up to this month.
-  - Left out: "Biggest category" (it is almost always Rent, so it says nothing; Jacqueline decided), and income and balance (SpendLens only stores expenses).
-- **Charts, drawn with plain SVG and CSS, no chart library** (Jacqueline decided), in the design system's style:
-  1. **Spending per month:** bars for the last 6 months up to this month.
-  2. **Spending per category this month:** horizontal bars, sorted, with the share in %. Bars instead of a donut: 13 categories are too many slices.
-- **Insight panel** (the design system's dark panel): one or two sentences worked out by fixed rules, no AI: the change compared with last month, and the category with the biggest change in euros.
+  1. **Spent so far**, with "until 9 Dec · 8 expenses".
+  2. **Day-to-day spending:** spent so far minus the **fixed costs** (categories Rent, Utilities, Insurance, Phone & internet, Savings & investments; Jacqueline decided).
+  3. **Budget left:** the budgets of all categories that have one, minus what was spent in those categories ("of 1.560,00 € in 6 budgeted categories").
+  - Left out: "Biggest category" (almost always Rent, Jacqueline decided), a % change in the key figures (a running month against a full month misleads; the insight compares the same days instead), and income and balance (SpendLens only stores expenses).
+- **Charts, drawn with plain SVG and CSS, no chart library** (Jacqueline decided), in the design system's style. They are drawn for the width they really have (redrawn when it changes), so text keeps its size on every screen and nothing scrolls sideways; narrow charts show fewer axis labels.
+  1. **This month vs last month** (the big chart): both months added up day by day as smooth lines, this month thick with a dot and label at its newest day, last month thin and grey with its label at its end, the budgets total as a dashed red line.
+  2. **Where it goes:** a ring with this month's categories (the 5 biggest, the rest as "All others"), the total in the middle, and a list with amounts and a text arrow per category compared with the same days of last month: ↑ in red (more, with %), ↓ in green (less, with %), → in grey (the same), "↑ new" when there was nothing.
+  3. **Last 6 months:** bars per month up to this month; this month striped ("so far"), months without expenses as a short line.
+- **Insight panel** (the design system's dark panel): one sentence by fixed rules, no AI: compares this month so far with the **same days of last month** ("About the same as November so far." within ±5 %, otherwise "… € more/less than November so far."), both figures, and the category with the biggest change in euros.
+- **Screen sizes:** desktop: chart and insight side by side, ring and 6 months side by side. Below 1280 px: chart and insight full width, one under the other; the bottom row stacks. Below 900 px (phones): one column.
 - **Backend:** one new route `GET /dashboard/{month}`; the calculations live in `reports.py`, with pytest tests first.
-- **Left out unless time is left:** month picker on the dashboard, top payees, a day-by-day line.
-- **Done when:** the dashboard opens first and shows the 3 figures, both charts and the insight panel on desktop and phone; tests pass (`npm test` with new tests, `npm run e2e` with the tests updated for the new first screen); README updated; live on GitHub Pages after the merge.
+- **Left out:** month picker on the dashboard, top payees.
+- **Done when:** the dashboard opens first and shows the 3 figures, the 3 charts and the insight panel on desktop, tablet and phone without sideways scrolling; tests pass (`npm test` with new tests, `npm run e2e` with the tests updated for the new first screen); README updated; live on GitHub Pages after the merge.
 
 ---
 
 ## Frontend screens (simple tabs, no routing)
 
-1. **Monthly summary** – month picker (← → step one month; the month name opens a month and year picker; opens on the newest month with expenses and keeps the chosen month while the app is open), totals per category, budgets per category ("Edit budgets" turns them into fields, Save / Cancel), over-budget in red (opens first)
+0. **Dashboard** – the newest month at a glance: 3 key figures, this month vs last month day by day, an insight sentence, where the money goes, last 6 months (phase 9, opens first since 2026-12-18)
+1. **Monthly summary** – month picker (← → step one month; the month name opens a month and year picker; opens on the newest month with expenses and keeps the chosen month while the app is open), totals per category, budgets per category ("Edit budgets" turns them into fields, Save / Cancel), over-budget in red (opened first until phase 9)
 2. **Expenses** – table with edit/delete + "add expense" form; filters (month or year, category, search) and sortable columns
 3. **Import** – file upload -> "12 imported, 3 rejected" + list of rejected rows with reasons
 
