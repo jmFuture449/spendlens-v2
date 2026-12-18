@@ -1,0 +1,62 @@
+# Phase 8: builds the React app and publishes it on GitHub Pages
+# (https://<user>.github.io/spendlens-v2/) after every push to main.
+# It can also be started by hand: GitHub → Actions → "Deploy frontend" → "Run workflow".
+#
+# Needs, once, in the repository settings on GitHub:
+# - Settings → Pages → Source: "GitHub Actions"
+# - Settings → Secrets and variables → Actions → Variables: SPENDLENS_API_URL = the Render
+#   address of the backend, e.g. https://spendlens-api.onrender.com (no slash at the end)
+name: Deploy frontend
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write     # publish to GitHub Pages
+  id-token: write  # proves to GitHub Pages that this workflow is allowed to publish
+
+# Only one deployment at a time; a newer push waits for the running one.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Stop if the backend address is missing
+        if: ${{ vars.SPENDLENS_API_URL == '' }}
+        run: |
+          echo "::error::Set the repository variable SPENDLENS_API_URL to the Render address first."
+          exit 1
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      # --base: on GitHub Pages the app lives under /spendlens-v2/, not at the top of the site.
+      - run: npx tsc -b && npx vite build --base "/${{ github.event.repository.name }}/"
+        env:
+          VITE_API_URL: ${{ vars.SPENDLENS_API_URL }}
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: frontend/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
