@@ -21,8 +21,8 @@ Expense and budget management app for the AI Engineering training final project.
 - AI categorization of uncategorized expenses (~2 h, taken from the buffer). Now planned as phase 7, feature 2 (2026-12-15).
 
 ### Out of scope
-Login / user accounts, CLI, router library, charts, UI component library, Docker, deployment, n8n workflow.
-**Note (2026-12-16):** Jacqueline's tutor asked for the project to be hosted (suggested: GitHub Actions). That changes "deployment" above; what exactly gets hosted is still open, and Jacqueline set it aside until the AI categorization works. A hosted version must only ever hold made-up sample data, because SpendLens has no login. **Planned as phase 8** (Jacqueline decided, 2026-12-16), on its own branch after phases 6 and 7 are merged.
+User accounts, CLI, router library, charts, UI component library, Docker, n8n workflow.
+**Note (2026-12-16, updated 2026-12-18):** Jacqueline's tutor asked for the project to be hosted (suggested: GitHub Actions), so deployment is now **phase 8** (see "Phase 8: hosting" below). The hosted version only ever holds made-up demo data and is protected by **one shared password** (no user accounts, no login page per person); real bank data never goes online (Jacqueline decided).
 
 ### Ideas for later (phase 7 picks from these; the rest stay outside the 24 h)
 - **PDF statement import:** upload a bank statement PDF, turn its transaction table into rows, then hand them to the existing CSV importer logic. Needs a PDF library (e.g. `pdfplumber`); every bank's layout differs, so it's too big for the buffer. Things seen in Jacqueline's bank PDF: two dates per row (booking + value date), expenses as negative amounts with a decimal comma (`-13,05`), descriptions spread over several lines with card numbers and reference numbers.
@@ -71,9 +71,12 @@ spendlens-v2/
       importer.py     # CSV parsing -> (valid_rows, errors)
       reports.py      # monthly summary, budget alerts
       categorizer.py  # (stretch) AI categorization
+      demo.py         # (phase 8) demo mode: fills a separate database with made-up data
+      auth.py         # (phase 8) the shared password check for the hosted version
     tests/
       fixtures/       # sample CSVs, including broken ones
   frontend/           # Vite React + TypeScript app
+  .github/workflows/  # (phase 8) GitHub Actions: tests, frontend to GitHub Pages
 ```
 
 ---
@@ -105,6 +108,8 @@ GET             /categories
 
 The budget path takes the category's id, not its name (Jacqueline decided, 2026-12-11; see `PROGRESS.md`).
 
+When the server has a password set (`SPENDLENS_PASSWORD`, hosted version only), every route needs the header `Authorization: Bearer <password>`; without it, or with a wrong one, the answer is **401**. Without the setting (on the laptop) nothing changes (phase 8, Jacqueline decided 2026-12-18).
+
 ---
 
 ## Phases and time budget
@@ -118,7 +123,8 @@ The budget path takes the category's id, not its name (Jacqueline decided, 2026-
 | 5 | Frontend: 3 screens | 7 | Everything can be demoed in the browser | ☑ |
 | 6 | Buffer, README, presentation prep; Playwright browser tests (~1.5 h, added 2026-12-14) | 4 | `npm run e2e` passes; README explains setup and use | ☑ |
 | 7 | Extra features (added 2026-12-15, chosen later from "Ideas for later" or the stretch goal) | ≤ 7.5 | The chosen features work in the browser, have tests, `npm test` and `npm run e2e` pass, README updated | ☑ |
-|   | **Total** | **24** | Phase 7 only uses time saved in phases 1–5 | |
+| 8 | Hosting: demo mode, shared password, Render + GitHub Pages, GitHub Actions (added 2026-12-16) | ≤ 4.5 | See "Phase 8: hosting" below | ☐ |
+|   | **Total** | **24** | Phases 7 and 8 only use time saved in phases 1–6 | |
 
 **Finish and test the backend (phases 2–4) before writing any React.**
 
@@ -172,6 +178,18 @@ Added 2026-12-15 (Jacqueline decided). Phases 1–5 took 12.5 of the planned 20 
      - **Unsaved changes:** leaving the month (← →, picker) or the screen asks first; a reload too (the browser's own question).
      - **Not included:** removing a budget (still refused once one exists, as before).
      *Done when:* edit, save and cancel work on desktop and phone, a wrong amount blocks saving with a message, leaving with unsaved changes asks first, tests pass (`npm run e2e` with the budget test rewritten), README updated. **Status:** built 2026-12-16, all of this met (`npm run e2e`: 12 passed); waiting for Jacqueline's check.
+
+### Phase 8: hosting
+Added 2026-12-16, planned 2026-12-18 (Jacqueline decided). The tutor asked for a hosted version (suggested: GitHub Actions). Budget: the **4.5 h** left of the 24 h. Branch `phase-8-hosting`.
+
+- **Demo data only, never real data.** The same code runs in two places. With the setting `SPENDLENS_DEMO=1` (only on the server), the backend uses a separate database file and fills it with the made-up statements for October to December 2026 (`backend/tests/fixtures/statement_2026-*.csv`) and the six sample budgets every time it starts. Jacqueline's `backend/spendlens.db` stays on her laptop (`*.db` is in `.gitignore`, so it never reaches GitHub or the server). The demo filling never calls the AI.
+- **Where it runs:**
+  - **Backend** on Render's free plan (built from the GitHub repo). It sleeps after a while without visitors and wipes its disk on restart, so every restart gives a fresh demo.
+  - **Frontend** on GitHub Pages, built and published by a **GitHub Actions** workflow on every push to `main`.
+  - **Tests:** a second GitHub Actions workflow runs `pytest` and the frontend build (type check) on every push.
+- **One shared password, no user accounts** (changes "Login / user accounts" in Out of scope; Jacqueline decided 2026-12-18). Its job is to protect Jacqueline's **Gemini free quota**, since the AI categorization also runs online, and to keep strangers from changing the demo. The password is a setting on Render (`SPENDLENS_PASSWORD`), never in the code. If it is set, every API call needs it (header `Authorization: Bearer <password>`), otherwise the answer is 401. Without it (on the laptop) nothing changes. The frontend asks for it once and keeps it until the browser tab is closed (`sessionStorage`).
+- **"Waking up" message**, hosted version only: if the server doesn't answer within a few seconds, the app says it is waking up and keeps trying for about a minute. Locally the existing "backend isn't running" message stays as it is.
+- **Done when:** the hosted frontend opens, asks for the password, shows the demo data and can import a CSV with AI categorization; a wrong or missing password gets 401; the backend never touches the real database; `npm test` and `npm run e2e` pass locally and the test workflow is green on GitHub; README explains the setup.
 
 ---
 
